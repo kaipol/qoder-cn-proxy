@@ -13,7 +13,6 @@ const updates = [
   { name: "manage.sh", expected: "842c35154ea9f0ec0e8bab9d8e0d8083b585baf0668e0d5a0493b04af391641f" },
   { name: "login-and-start.sh", expected: "6376642870b548e2bc8eff5ddcc003e244de9f5295ad5af3260442186e3b5c57" },
   { name: "gateway.test.mjs", expected: "49ccf53a8adde07047b572b7ab94e7ee9dc961038f1cf4e4f7ed12c57d7127b9" },
-  { name: "login-and-start.sh", expected: "6376642870b548e2bc8eff5ddcc003e244de9f5295ad5af3260442186e3b5c57" },
   { name: "README.md", expected: "f206f59becda9e5ae79ed71962b633da3c2c6a0a3bc21ad3d8bf9b534c85d1ba" },
   { name: "admin-panel.html", expected: "b1ce97ee81357136f6f1bc6153acc3b9a9710faa26f96e5eed21e1c26add10e0" },
 ]
