@@ -39,7 +39,7 @@
         <div class="field"><label for="fIp">IP</label><input id="fIp" placeholder="客户端 IP"></div>
         <div class="field"><label for="fFrom">开始时间（东八区）</label><input id="fFrom" type="datetime-local"></div>
         <div class="field"><label for="fTo">结束时间（东八区）</label><input id="fTo" type="datetime-local"></div>
-        <div class="field"><label for="fLimit">每页</label><select id="fLimit"><option>25</option><option selected>50</option><option>100</option><option>200</option><option>500</option></select></div>
+        <div class="field"><label for="fLimit">每页</label><select id="fLimit"><option selected>25</option><option>50</option><option>100</option><option>200</option><option>500</option></select></div>
         <button id="search" class="primary">查询</button><button id="clear">清空</button>
       </div>
       <div id="appStatus" class="status" role="status"></div>
@@ -169,41 +169,54 @@
     const lastUser = messages.filter(message => message?.role === "user").at(-1);
     const userText = lastUser ? cleanVisibleText(messageText(lastUser.content)) : "";
     const assistantText = cleanVisibleText(item.content);
-    if (userText) conversation.append(messageCard("用户", userText, "user"));
-    if (assistantText) conversation.append(messageCard("AI", assistantText, "assistant"));
-    if (userText || assistantText) card.append(conversation);
+    if (userText) conversation.append(messageCard("用户输入", userText, "user"));
+    if (assistantText) conversation.append(messageCard("AI 回答", assistantText, "assistant"));
+    if (!userText && !assistantText) conversation.append(element("div", "empty", "没有可展示的用户或 AI 文字输出。"));
+    card.append(conversation);
 
-    const details = document.createElement("details");
-    const summary = element("summary", "", "展开其他用量和技术审计详情");
-    const metrics = element("div", "metrics");
     const usage = item.tokens || {};
     const perf = item.performance || {};
     const billing = item.billing || {};
+    const metrics = element("div", "metrics");
     const duration = Number.isFinite(item.duration_ms) ? item.duration_ms >= 1000 ? `${(item.duration_ms / 1000).toFixed(item.duration_ms >= 10000 ? 1 : 2)} 秒` : `${item.duration_ms} 毫秒` : "—";
     const speed = Number.isFinite(perf.output_tokens_per_second) ? `${fmt(perf.output_tokens_per_second)} tokens/s` : "—";
     const estimated = billing.estimated ? `${fmt(billing.estimated.value)} 倍率加权 token` : "未知";
-    const statusCode = Number.isInteger(item.status) ? `${item.status >= 400 ? "失败" : "成功"} · ${item.status}` : "未完成";
-    const detailsValues = [
-      ["时间（UTC+08:00）", chinaTime(item.started_at) || "—"],
-      ["模型", item.model_served || item.model_requested || "未知"],
-      ["账号", item.account_label || item.account_id || "—"],
-      ["状态", statusCode],
-      ["客户端 IP", item.client_ip || "—"],
-      ["输入 Token", tokenValue(usage.prompt, usage.prompt_source)],
-      ["输出 Token", tokenValue(usage.completion, usage.completion_source)],
-      ["缓存 Token", tokenValue(usage.cached_prompt, usage.cached_prompt === undefined ? "estimated" : "qoder_upstream_usage")],
-      ["推理 Token", tokenValue(usage.reasoning, usage.reasoning === undefined ? "estimated" : "qoder_upstream_usage")],
-      ["总 Token", tokenValue(usage.total, usage.total_source)],
-      ["响应耗时", duration],
-      ["输出速度", speed],
-      ["相对费用估算", estimated],
-      ["首字节延迟", perf.time_to_first_byte_ms == null ? "—" : `${fmt(perf.time_to_first_byte_ms)} 毫秒`],
-      ["CF-Ray", item.cf_ray || "—"],
-      ["请求 ID", item.request_id || "—"],
-    ];
-    for (const [label, value] of detailsValues) metrics.append(metricCard(label, String(value)));
-    const pre = element("pre", "", pretty(item));
-    details.append(summary, metrics, pre);
+    metrics.append(
+      metricCard("输入 Token", tokenValue(usage.prompt, usage.prompt_source)),
+      metricCard("输出 Token", tokenValue(usage.completion, usage.completion_source)),
+      metricCard("缓存 Token", usage.cached_prompt === undefined ? "上游未提供" : fmt(usage.cached_prompt)),
+      metricCard("推理 Token", usage.reasoning === undefined ? "上游未提供" : fmt(usage.reasoning)),
+      metricCard("总 Token", tokenValue(usage.total, usage.total_source)),
+      metricCard("响应耗时", duration),
+      metricCard("输出速度", speed),
+    );
+    card.append(metrics);
+
+    const details = document.createElement("details");
+    const summary = element("summary", "", "展开其他请求信息与完整审计详情");
+    let populated = false;
+    details.addEventListener("toggle", () => {
+      if (!details.open || populated) return;
+      populated = true;
+      const detailContent = document.createDocumentFragment();
+      const statusCode = Number.isInteger(item.status) ? `${item.status >= 400 ? "失败" : "成功"} · ${item.status}` : "未完成";
+      const values = [
+        ["模型", item.model_served || item.model_requested || "未知"],
+        ["账号", item.account_label || item.account_id || "—"],
+        ["时间（UTC+08:00）", chinaTime(item.started_at) || "—"],
+        ["状态", statusCode],
+        ["客户端 IP", item.client_ip || "—"],
+        ["相对费用估算", estimated],
+        ["首字节延迟", perf.time_to_first_byte_ms == null ? "—" : `${fmt(perf.time_to_first_byte_ms)} 毫秒`],
+        ["CF-Ray", item.cf_ray || "—"],
+        ["请求 ID", item.request_id || "—"],
+      ];
+      const detailMetrics = element("div", "metrics");
+      for (const [label, value] of values) detailMetrics.append(metricCard(label, String(value)));
+      detailContent.append(detailMetrics, element("pre", "", pretty(item)));
+      details.append(detailContent);
+    });
+    details.append(summary);
     card.append(details);
     return card;
   }

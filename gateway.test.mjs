@@ -337,7 +337,7 @@ test("audit JSONL pagination retains same-millisecond records and date-only filt
     for (const id of ["id-a", "id-b", "id-c"]) await requestLog.append({ request_id: id, started_at: started, method: "POST", path: "/v1/chat/completions", status: 200 })
     const first = await requestLog.list({ limit: 2, from: "2026-12-11", to: "2026-12-11" })
     assert.deepEqual(first.data.map(item => item.request_id), ["id-c", "id-b"])
-    assert.ok(first.next_before.startsWith("c1."))
+    assert.ok(first.next_before.startsWith("c2."))
     const second = await requestLog.list({ limit: 2, from: "2026-12-11", to: "2026-12-11", before: first.next_before })
     assert.deepEqual(second.data.map(item => item.request_id), ["id-a"])
     const outside = await requestLog.list({ from: "2026-12-12", to: "2026-12-12" })
@@ -345,6 +345,34 @@ test("audit JSONL pagination retains same-millisecond records and date-only filt
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+})
+
+test("audit pagination reads recent JSONL records from the file tail", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "qoder-log-tail-page-"))
+  const file = join(directory, "requests-2026-12-11.jsonl")
+  const records = Array.from({ length: 120 }, (_, index) => ({
+    request_id: `request-${String(index).padStart(4, "0")}`,
+    started_at: `2026-12-11T00:${String(Math.floor(index / 60)).padStart(2, "0")}:${String(index % 60).padStart(2, "0")}.000+08:00`,
+    status: 200,
+    model_requested: "qwen4-test",
+    request: { messages: [{ role: "user", content: "u".repeat(4096) }] },
+    content: "a".repeat(2048),
+  }))
+  await writeFile(file, records.map(record => JSON.stringify(record)).join("\n") + "\n")
+  const bytes = (await stat(file)).size
+  const requestLog = createRequestLog({ dir: directory, maxBytesPerDay: 32 * 1024 * 1024 })
+  try {
+    const first = await requestLog.list({ limit: 10, model: "qwen4-test" })
+    assert.equal(first.data.length, 10)
+    assert.equal(first.data[0].request_id, "request-0119")
+    assert.equal(first.data.at(-1).request_id, "request-0110")
+    assert.ok(first.scanned_bytes < bytes / 3, `expected tail scan ${first.scanned_bytes} to be much smaller than ${bytes}`)
+    assert.ok(first.next_before.startsWith("c2."))
+    const second = await requestLog.list({ limit: 10, model: "qwen4-test", before: first.next_before })
+    assert.equal(second.data.length, 10)
+    assert.equal(second.data[0].request_id, "request-0109")
+    assert.equal(second.data.at(-1).request_id, "request-0100")
+  } finally { await rm(directory, { recursive: true, force: true }) }
 })
 
 test("audit timestamps and day rotation use China Standard Time", () => {
@@ -685,7 +713,11 @@ test("admin panel formats UTC+08, filters internal markup, and keeps cached toke
   assert.equal(visible, "请解释这个图")
   assert.equal(cleanVisibleText("Before <tool_call>run command</tool_call> after"), "Before  after")
   assert.equal(cleanVisibleText("Before <function_calls><invoke name=\\\"run\\\">secret</invoke></function_calls> after"), "Before  after")
-  assert.match(html, /\["缓存 Token", tokenValue\(usage\.cached_prompt/)
+  assert.match(html, /metricCard\("缓存 Token", usage\.cached_prompt/)
+  assert.match(html, /metricCard\("输入 Token", tokenValue\(usage\.prompt/)
+  assert.match(html, /metricCard\("输出 Token", tokenValue\(usage\.completion/)
+  assert.match(html, /metricCard\("总 Token", tokenValue\(usage\.total/)
+  assert.match(html, /details\.addEventListener\("toggle"/)
   assert.doesNotMatch(html, /包含 \$\{item\.tool_calls\.length\} 个工具调用/)
 })
 

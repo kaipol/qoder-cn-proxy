@@ -1,4 +1,4 @@
-import { appendFile, chmod, lstat, mkdir, readdir, readFile, stat, unlink } from "node:fs/promises"
+import { appendFile, chmod, lstat, mkdir, open, readdir, readFile, stat, unlink } from "node:fs/promises"
 import { join } from "node:path"
 import { homedir } from "node:os"
 import { normalizeIp } from "./admin-lockout.mjs"
@@ -95,6 +95,41 @@ const safeUsage = usage => {
 }
 
 const approxTokens = value => Math.ceil(Buffer.byteLength(typeof value === "string" ? value : JSON.stringify(value ?? "")) / 4)
+
+const scanJsonlBackwards = async (file, endOffset, byteLimit, visit, chunkSize = 64 * 1024) => {
+  const info = await stat(file)
+  let end = Math.min(Number.isSafeInteger(endOffset) ? endOffset : info.size, info.size)
+  let scannedBytes = 0
+  let carry = Buffer.alloc(0)
+  let stopped = false
+  const handle = await open(file, "r")
+  try {
+    while (end > 0 && scannedBytes < byteLimit) {
+      const length = Math.min(chunkSize, end, byteLimit - scannedBytes)
+      const start = end - length
+      const chunk = Buffer.alloc(length)
+      const { bytesRead } = await handle.read(chunk, 0, length, start)
+      if (!bytesRead) break
+      scannedBytes += bytesRead
+      const joined = Buffer.concat([chunk.subarray(0, bytesRead), carry])
+      let lineEnd = joined.length
+      for (let index = joined.length - 1; index >= 0; index--) {
+        if (joined[index] !== 0x0a) continue
+        const line = joined.subarray(index + 1, lineEnd)
+        const offset = start + index + 1
+        if (line.length && visit(line.toString("utf8"), offset) === false) { stopped = true; break }
+        lineEnd = index
+      }
+      if (stopped) break
+      carry = Buffer.from(joined.subarray(0, lineEnd))
+      end = start
+    }
+    if (!stopped && end === 0 && carry.length) visit(carry.toString("utf8"), 0)
+  } finally {
+    await handle.close()
+  }
+  return { scanned_bytes: scannedBytes, stopped, reached_start: end === 0, reached_limit: !stopped && scannedBytes >= byteLimit && end > 0 }
+}
 
 export function summarizeChatResponse(chunks, contentType, limit, beganAt = Date.now()) {
   const normalized = chunks.map(item => Buffer.isBuffer(item) ? { data: item, at: Date.now() } : item)
@@ -310,10 +345,18 @@ export function createRequestLog({ dir, maxContent = 65536, retentionDays = 7, m
       const end = to && /^\d{4}-\d{2}-\d{2}$/.test(to) && Number.isFinite(parsedEnd) ? parsedEnd + 86400000 - 1 : parsedEnd
       let cursorAt = null
       let cursorId = null
+      let cursorFile = null
+      let cursorOffset = null
       let legacyCursor = false
       if (before) {
         try {
-          if (before.startsWith("c1.")) {
+          if (before.startsWith("c2.")) {
+            const cursor = JSON.parse(Buffer.from(before.slice(3), "base64url").toString("utf8"))
+            if (/^requests-\d{4}-\d{2}-\d{2}\.jsonl$/.test(cursor?.file) && Number.isSafeInteger(cursor?.offset) && cursor.offset >= 0) {
+              cursorFile = cursor.file
+              cursorOffset = cursor.offset
+            }
+          } else if (before.startsWith("c1.")) {
             const cursor = JSON.parse(Buffer.from(before.slice(3), "base64url").toString("utf8"))
             const at = parseChinaTimestamp(cursor?.at)
             if (Number.isFinite(at) && typeof cursor?.id === "string" && cursor.id.length <= 128) {
@@ -322,7 +365,7 @@ export function createRequestLog({ dir, maxContent = 65536, retentionDays = 7, m
             }
           }
         } catch {}
-        if (cursorAt === null) {
+        if (cursorFile === null && cursorAt === null) {
           cursorAt = parseChinaTimestamp(before)
           legacyCursor = cursorAt !== null
         }
@@ -337,6 +380,59 @@ export function createRequestLog({ dir, maxContent = 65536, retentionDays = 7, m
       let scannedBytes = 0
       let truncated = false
       const scanCap = Math.min(Math.max(maxBytesPerDay, 1) * 2, 64 * 1024 * 1024)
+      const filter = item => {
+        const at = Date.parse(item.started_at)
+        if (!Number.isFinite(at)) return false
+        if (Number.isFinite(start) && at < start) return false
+        if (Number.isFinite(end) && at > end) return false
+        if (cursorAt !== null && (legacyCursor ? at >= cursorAt : at > cursorAt || (at === cursorAt && item.request_id >= cursorId))) return false
+        if (model && item.model_requested !== model && item.model_served !== model && item.model_key !== model) return false
+        if (status && item.status !== Number(status)) return false
+        if (path && item.path !== path) return false
+        if (requestId && item.request_id !== requestId) return false
+        if (source && item.source !== source) return false
+        if (ip && item.client_ip !== ip && item.socket_ip !== ip) return false
+        return true
+      }
+      if (cursorAt === null) {
+        let hasMore = false
+        const firstDay = Number.isFinite(start) ? chinaDayOf(start) : null
+        const lastDay = Number.isFinite(end) ? chinaDayOf(end) : null
+        for (const name of names) {
+          const day = name.slice(9, 19)
+          if (lastDay && day > lastDay) continue
+          if (firstDay && day < firstDay) break
+          if (cursorFile && name > cursorFile) continue
+          const file = join(dir, name)
+          let info
+          try { info = await stat(file) } catch { continue }
+          const remainingBytes = scanCap - scannedBytes
+          if (remainingBytes <= 0) { truncated = true; break }
+          const beforeOffset = cursorFile === name ? cursorOffset : info.size
+          let scan
+          try {
+            scan = await scanJsonlBackwards(file, beforeOffset, remainingBytes, (line, offset) => {
+              if (!line.trim()) return true
+              let item
+              try { item = JSON.parse(line) } catch { return true }
+              if (!filter(item)) return true
+              matches.push({ item, file: name, offset })
+              if (matches.length > size) { hasMore = true; return false }
+              return true
+            })
+          } catch { continue }
+          scannedBytes += scan.scanned_bytes
+          if (hasMore) break
+          if (!scan.reached_start) { truncated = true; break }
+        }
+        const rows = matches.slice(0, size)
+        const data = rows.map(row => row.item)
+        const last = rows.at(-1)
+        const nextBefore = (hasMore || truncated) && last
+          ? `c2.${Buffer.from(JSON.stringify({ file: last.file, offset: last.offset })).toString("base64url")}`
+          : null
+        return { object: "list", data, count: data.length, truncated, scanned_bytes: scannedBytes, next_before: nextBefore }
+      }
       for (const name of names) {
         const file = join(dir, name)
         let text
@@ -350,20 +446,7 @@ export function createRequestLog({ dir, maxContent = 65536, retentionDays = 7, m
           if (!line.trim()) continue
           let item
           try { item = JSON.parse(line) } catch { continue }
-          const at = Date.parse(item.started_at)
-          if (!Number.isFinite(at)) continue
-          if (Number.isFinite(start) && at < start) continue
-          if (Number.isFinite(end) && at > end) continue
-          if (cursorAt !== null) {
-            if (legacyCursor ? at >= cursorAt : at > cursorAt || (at === cursorAt && item.request_id >= cursorId)) continue
-          }
-          if (model && item.model_requested !== model && item.model_served !== model && item.model_key !== model) continue
-          if (status && item.status !== Number(status)) continue
-          if (path && item.path !== path) continue
-          if (requestId && item.request_id !== requestId) continue
-          if (source && item.source !== source) continue
-          if (ip && item.client_ip !== ip && item.socket_ip !== ip) continue
-          matches.push(item)
+          if (filter(item)) matches.push(item)
         }
       }
       matches.sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at) || String(b.request_id).localeCompare(String(a.request_id)))

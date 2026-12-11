@@ -288,8 +288,16 @@ export function createGateway(runtime, config, log = console.log) {
         if (filters.before) {
           let validCursor = false
           try {
-            const cursor = JSON.parse(Buffer.from(filters.before.slice(3), "base64url").toString("utf8"))
-            validCursor = Number.isFinite(parseChinaTimestamp(cursor?.at)) && typeof cursor?.id === "string" && cursor.id.length <= 128
+            if (filters.before.startsWith("c2.")) {
+              const cursor = JSON.parse(Buffer.from(filters.before.slice(3), "base64url").toString("utf8"))
+              validCursor = /^requests-\d{4}-\d{2}-\d{2}\.jsonl$/.test(cursor?.file) && Number.isSafeInteger(cursor?.offset) && cursor.offset >= 0
+            } else {
+              const token = filters.before.startsWith("c1.") ? filters.before.slice(3) : filters.before
+              const cursor = filters.before.startsWith("c1.") ? JSON.parse(Buffer.from(token, "base64url").toString("utf8")) : null
+              validCursor = filters.before.startsWith("c1.")
+                ? Number.isFinite(parseChinaTimestamp(cursor?.at)) && typeof cursor?.id === "string" && cursor.id.length <= 128
+                : Number.isFinite(parseChinaTimestamp(filters.before))
+            }
           } catch {}
           if (!validCursor) throw fail(400, "Invalid before cursor", "invalid_log_filter")
         }

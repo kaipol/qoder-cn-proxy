@@ -89,7 +89,7 @@ source ./node-path.sh
 
 请求最近记录（可用 `limit`、`model`、`status`、`path`、`requestId`、`source`、`ip`、`from`、`to` 过滤；日期时间无时区时按 UTC+08:00 解释。响应的 `next_before` 是不透明分页游标，下一页原样传回 `before`，即使多条请求时间戳相同也不会跳过记录）：
 
-浏览器方式：将日志 Admin Key 输入 `https://你的域名/admin/logs` 页面。卡片按请求时间倒序，直接显示 UTC+08:00 时间；输入与回答分区展示，主要突出模型、状态、Token、耗时、速度和相对费用估算，CF-Ray、来源细节与请求 ID 等技术字段收在可展开的审计详情中。页面通过 `/admin/api/logs` 查询记录、`/admin/api/credits` 读取逐账号额度，并通过 `/admin/api/accounts` 管理账号；Admin Key 只保存在当前页 JS 内存，刷新或关闭页面即清除，不写入 URL、localStorage 或 cookie。页面使用 CSP nonce，日志字段以纯文本插入 DOM。因为 Admin Key 一旦使用就已暴露给该浏览器环境，不建议在公用/受管理浏览器中登录；也可以只用下方 SSH 命令。
+浏览器方式：将日志 Admin Key 输入 `https://你的域名/admin/logs` 页面。卡片最新追加记录优先，主视图显示清理内部包装后的用户文字、AI 文字及输入/输出/缓存/推理/总 Token、耗时和速度；不显示工具调用摘要或状态标签。其余模型、状态、IP、倍率估算、CF-Ray、来源细节和完整原始审计 JSON 收在可展开详情中，原始数据仍保留。日志 API 默认按每页 25 条从 JSONL 文件尾部反向扫描，后续用不透明 `c2.*` 文件偏移游标继续读取，避免每次载入全量历史文件；使用日期范围或旧版 `c1.*` 游标时走兼容扫描。页面通过 `/admin/api/logs` 查询记录、`/admin/api/credits` 读取逐账号额度，并通过 `/admin/api/accounts` 管理账号；Admin Key 只保存在当前页 JS 内存，刷新或关闭页面即清除，不写入 URL、localStorage 或 cookie。页面使用 CSP nonce，日志字段以纯文本插入 DOM。
 
 SSH 命令行方式：
 

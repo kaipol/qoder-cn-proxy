@@ -6,15 +6,15 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 const run = promisify(execFile)
 const updates = [
-  { name: "server.mjs", expected: "7e5cd067f49b9f9374c22a5b42cd8218462749473d898a31bd8b6b3dea14fd63" },
-  { name: "runtime.mjs", expected: "1968c880058c294390cbcbffad7a5c40afdc060d12443a8d716ccc8c889232d2" },
-  { name: "logging.mjs", expected: "14a1171446cb470c17e694cbbca459129318cabd7bb9be11d27b32aad4471228" },
-  { name: "auth.mjs", expected: "75fffa8b4fe15b4ff41267401e7fb693186606b4d7eb500e6ba957935d5b8761" },
-  { name: "manage.sh", expected: "842c35154ea9f0ec0e8bab9d8e0d8083b585baf0668e0d5a0493b04af391641f" },
-  { name: "login-and-start.sh", expected: "6376642870b548e2bc8eff5ddcc003e244de9f5295ad5af3260442186e3b5c57" },
-  { name: "gateway.test.mjs", expected: "49ccf53a8adde07047b572b7ab94e7ee9dc961038f1cf4e4f7ed12c57d7127b9" },
-  { name: "README.md", expected: "f206f59becda9e5ae79ed71962b633da3c2c6a0a3bc21ad3d8bf9b534c85d1ba" },
-  { name: "admin-panel.html", expected: "b1ce97ee81357136f6f1bc6153acc3b9a9710faa26f96e5eed21e1c26add10e0" },
+  { name: "server.mjs", expected: "38fae28e4bc982fdd2f07d4c0af681c8a92ae4195aaf1d168af0cecda7dd9fa7" },
+  { name: "runtime.mjs", expected: "e9dea1c85f1b4276ef726fb6c13ed34563f81eede3e809de5937823ca3a68649" },
+  { name: "logging.mjs", expected: "06b42010fc2616c8ab0136937e4b13ea042b5e03ee2ae92d1ca043660906816f" },
+  { name: "auth.mjs", expected: "ab3d1e010cd11f3f19c330eb70cf3f67763b928853202fd761318769562a02a1" },
+  { name: "manage.sh", expected: "7474e6d504b8f69c233d5139de25d4fcda3d955e86077a21c52603728928824f" },
+  { name: "login-and-start.sh", expected: "894f4b2d1eae5e3446a051b6987d581e596b1cd711556ae28afd627e87c5e2eb" },
+  { name: "gateway.test.mjs", expected: "c2331f0388a28eb8bfcdb14ecd86a364b8c2d37d2ef3b19b8d8133fb2cbf5d66" },
+  { name: "README.md", expected: "8347ef97e3ffef62b637b12fbe5ad5379d2ee61db92545bd03544bd86eb3c17d" },
+  { name: "admin-panel.html", expected: "7c9e7eed907b93dca72b9f7c83c9572549b97b1a2fa6979603580e31e1d2f497" },
 ]
 const hash = value => createHash("sha256").update(value).digest("hex")
 const app = join(homedir(), "qoder-cn-proxy")
@@ -70,9 +70,9 @@ try {
 let tests
 try {
   tests = await run(process.execPath, ["--test", "gateway.test.mjs"], { cwd: app, timeout: 120000, maxBuffer: 2097152 })
-  const passing = /(?:^|\n)(?:# pass|ℹ pass)\s+17\b/m.test(tests.stdout)
+  const passing = /(?:^|\n)(?:# pass|ℹ pass)\s+18\b/m.test(tests.stdout)
   const failing = /(?:^|\n)(?:# fail|ℹ fail)\s+0\b/m.test(tests.stdout)
-  if (!passing || !failing) throw new Error(`Remote regression suite did not report seventeen passing and zero failing tests. Output: ${tests.stdout.slice(-5000)}${tests.stderr ? `\n${tests.stderr.slice(-1000)}` : ""}`)
+  if (!passing || !failing) throw new Error(`Remote regression suite did not report eighteen passing and zero failing tests. Output: ${tests.stdout.slice(-5000)}${tests.stderr ? `\n${tests.stderr.slice(-1000)}` : ""}`)
 } catch (error) {
   await restore()
   throw error
@@ -110,7 +110,7 @@ try {
   if (!health?.ok || denied.status !== 401 || panel.status !== 200 || !html.includes("accountAddForm") || !html.includes("creditWindows")) throw new Error("Post-deploy health, authentication, or dashboard check failed")
   console.log(JSON.stringify({
     changed,
-    tests: "pass 17",
+    tests: "pass 18",
     stop: stopped.stdout.trim(),
     start: started.stdout.trim(),
     health_status: health.status,
