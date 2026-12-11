@@ -12,7 +12,7 @@ if ($HostAlias -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') { throw 'Invalid SSH al
 $ssh = Join-Path $env:WINDIR 'System32\OpenSSH\ssh.exe'
 $scp = Join-Path $env:WINDIR 'System32\OpenSSH\scp.exe'
 $tar = Join-Path $env:WINDIR 'System32\tar.exe'
-$files = @('server.mjs','gateway.test.mjs','README.md','admin-panel.html','install-admin-panel.mjs')
+$files = @('server.mjs','runtime.mjs','gateway.test.mjs','README.md','admin-panel.html','install-admin-panel.mjs')
 $id = [Guid]::NewGuid().ToString('N')
 $remoteArchive = ".qoder-admin-panel-$id.tgz"
 $remoteStageName = ".admin-panel-stage-$id"
@@ -64,9 +64,9 @@ export ADMIN_PANEL_STAGE="`$stage"
     $output = @(& $ssh -F $config -T $HostAlias $remoteCommand)
     $exitCode = $LASTEXITCODE
     $output | ForEach-Object { Write-Host $_ }
-    [ordered]@{ exit_code=$exitCode; utc=[DateTime]::UtcNow.ToString('o'); step=$step; output=$output; remote_test_suite_run=$false } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $localResult -Encoding UTF8
-    if ($exitCode -ne 0) { throw "Admin panel install/restart failed (exit $exitCode); no tests were run as requested." }
-    Write-Host 'Admin panel files installed and gateway restarted. No tests were run, as requested.'
+    [ordered]@{ exit_code=$exitCode; utc=[DateTime]::UtcNow.ToString('o'); step=$step; output=$output; remote_test_suite_run=$true } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $localResult -Encoding UTF8
+    if ($exitCode -ne 0) { throw "Admin panel install, regression tests, or health checks failed (exit $exitCode)." }
+    Write-Host 'Files installed, remote regression tests passed, and the gateway/dashboard health checks completed.'
 } catch {
     [ordered]@{ exit_code=1; utc=[DateTime]::UtcNow.ToString('o'); step=$step; error=$_.Exception.Message; remote_test_suite_run=$false } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $localResult -Encoding UTF8
     throw
