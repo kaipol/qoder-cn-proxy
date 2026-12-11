@@ -68,7 +68,9 @@ try {
 let tests
 try {
   tests = await run(process.execPath, ["--test", "gateway.test.mjs"], { cwd: app, timeout: 120000, maxBuffer: 2097152 })
-  if (!/# pass 17\b/.test(tests.stdout)) throw new Error("Remote regression suite did not report seventeen passing tests")
+  const passing = /(?:^|\n)(?:# pass|ℹ pass)\s+17\b/m.test(tests.stdout)
+  const failing = /(?:^|\n)(?:# fail|ℹ fail)\s+0\b/m.test(tests.stdout)
+  if (!passing || !failing) throw new Error(`Remote regression suite did not report seventeen passing and zero failing tests. Output: ${tests.stdout.slice(-5000)}${tests.stderr ? `\n${tests.stderr.slice(-1000)}` : ""}`)
 } catch (error) {
   await restore()
   throw error
