@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qoder 管理面板</title>
+<style nonce="__NONCE__">
+:root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--line:#25334d;--text:#e7eefb;--muted:#9aabc4;--accent:#74d3ae;--warn:#ffd479;--red:#ff9c9c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#152342,#0b1020 60%);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1440px;margin:auto;padding:32px 22px 64px}header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}h1{font-size:26px;margin:0 0 5px}.sub,.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--accent);white-space:nowrap}.panel{background:rgba(17,26,46,.94);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 36px #0003}.login{max-width:540px;margin:12vh auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:130px;flex:1}label{font-size:12px;color:var(--muted)}input,select{background:#0b1325;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-width:0}input:focus,select:focus{outline:2px solid #74d3ae66;border-color:var(--accent)}button{border:1px solid var(--line);border-radius:9px;background:#192741;color:var(--text);padding:10px 14px;cursor:pointer;font-weight:600}button.primary{background:var(--accent);color:#08251b;border-color:var(--accent)}button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:wait}.status{min-height:24px;margin-top:10px;color:var(--muted)}.status.error{color:var(--red)}.status.ok{color:var(--accent)}.hint{color:var(--muted);font-size:12px;margin-top:12px}.filters{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr)) auto auto;gap:10px;align-items:end}.count{margin:10px 0;color:var(--muted);font-size:12px}.cards{display:grid;gap:14px}.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#111d33,#0d1628 70%);padding:18px;box-shadow:0 8px 24px #0002}.record-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.record-title{font-size:16px;font-weight:750;color:#e7eefb;overflow-wrap:anywhere}.record-model-key{font:12px ui-monospace,monospace;color:var(--muted);margin-top:3px}.record-meta{color:var(--muted);font-size:12px;margin-top:7px}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted);white-space:nowrap}.tag.good{color:var(--accent);border-color:#315b4c;background:#12251f}.tag.bad{color:var(--red);border-color:#6a3441;background:#2c1721}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}.metric{min-width:0;padding:10px 12px;border:1px solid #202d43;border-radius:10px;background:#0a1324}.metric-label{display:block;color:var(--muted);font-size:11px}.metric-value{display:block;margin-top:3px;color:var(--text);font-size:14px;font-weight:650;overflow-wrap:anywhere}.conversation{display:grid;gap:10px;margin-top:12px}.message{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#0a1324}.message.user{border-left:3px solid #82a4ff}.message.assistant{border-left:3px solid var(--accent);background:#10201f}.message.error{border-left:3px solid var(--red)}.message-label{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--muted);margin-bottom:6px}.message.assistant .message-label{color:var(--accent)}.message-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:#dce7f5;line-height:1.65}.card details{border-top:1px solid var(--line);padding-top:9px;margin-top:12px}summary{cursor:pointer;color:#b7c8df}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#080d18;padding:12px;border-radius:9px;color:#c9d8ed;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.empty{padding:32px;text-align:center;color:var(--muted)}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.note{font-size:12px;color:var(--warn)}.danger{border-color:#7b3546;background:#351a29;color:#ffb6c1}.danger:hover{background:#492132}@media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(100px,1fr))}}.credit-list{display:grid;gap:12px;margin-top:14px}.credit-card{border:1px solid var(--line);border-radius:11px;background:#0d1628;padding:13px}.credit-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.credit-sub{margin-top:7px;color:var(--muted);font-size:12px}.credit-progress{display:block;width:100%;height:12px;margin-top:10px;overflow:hidden;border:0;border-radius:999px;background:#26334a;accent-color:var(--accent)}.credit-progress::-webkit-progress-bar{border-radius:999px;background:#26334a}.credit-progress::-webkit-progress-value{border-radius:999px;background:var(--accent)}.credit-progress::-moz-progress-bar{border-radius:999px;background:var(--accent)}@media(max-width:560px){.wrap{padding:18px 12px}.filters{grid-template-columns:repeat(2,minmax(100px,1fr))}header{display:block}.pill{display:inline-block;margin-top:10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><div><h1>Qoder 管理面板</h1><div class="sub">账户积分 · 请求审计 · 时间 UTC+08:00 · 最新记录优先</div></div><div class="pill">仅限管理员 · 密钥只在当前页面内存</div></header>
+  <section id="login" class="panel login">
+    <h2 style="margin-top:0">管理员登录</h2>
+    <p class="sub">输入独立 Admin Key。不要使用模型 API Key。凭据仅保留在当前页面内存。</p>
+    <form id="loginForm" class="row"><div class="field"><label for="adminKey">Admin Key</label><input id="adminKey" type="password" autocomplete="current-password" required placeholder="sk-qcn-admin-…"></div><button class="primary" type="submit">进入日志</button></form>
+    <div id="loginStatus" class="status" role="status"></div>
+  </section>
+  <section id="app" hidden>
+    <section class="panel">
+      <div class="bar"><div><strong>账户积分用量与剩余量</strong><div class="sub">额度来自 Qoder CN 账户接口，与单次请求的费用估算分开。</div></div><div class="row"><span id="creditUpdated" class="muted"></span><button id="refreshCredits" class="primary" type="button">刷新额度</button></div></div>
+      <div id="creditsStatus" class="status" role="status">登录后读取账户额度。</div>
+      <div id="creditMeta" class="muted"></div>
+      <div id="creditWindows" class="credit-list"></div>
+    </section>
+    <section class="panel">
+      <div class="bar"><div><strong>最近请求</strong><div class="sub">按时间倒序 · 用户输入与模型回答分开展示；内容可能含敏感信息。</div></div><div class="row"><button id="clearLogs" class="danger">清除全部对话日志</button><button id="logout">退出并清除密钥</button></div></div>
+      <div class="filters" style="margin-top:16px">
+        <div class="field"><label for="fModel">模型</label><input id="fModel" placeholder="模型名或内部键"></div>
+        <div class="field"><label for="fStatus">HTTP 状态</label><input id="fStatus" inputmode="numeric" placeholder="200"></div>
+        <div class="field"><label for="fIp">IP</label><input id="fIp" placeholder="客户端 IP"></div>
+        <div class="field"><label for="fFrom">开始时间（东八区）</label><input id="fFrom" type="datetime-local"></div>
+        <div class="field"><label for="fTo">结束时间（东八区）</label><input id="fTo" type="datetime-local"></div>
+        <div class="field"><label for="fLimit">每页</label><select id="fLimit"><option>25</option><option selected>50</option><option>100</option><option>200</option><option>500</option></select></div>
+        <button id="search" class="primary">查询</button><button id="clear">清空</button>
+      </div>
+      <div id="appStatus" class="status" role="status"></div>
+      <div id="count" class="count"></div>
+    </section>
+    <section id="records" class="cards"></section>
+    <div style="text-align:center;margin-top:16px"><button id="older">加载更早记录</button></div>
+    <p class="note">Qoder 不提供单次实扣账单；费用栏仅为倍率加权估算，不等同 credits 或货币。</p>
+  </section>
+</main>
+<script nonce="__NONCE__">
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const login = $("login"), app = $("app"), loginStatus = $("loginStatus"), appStatus = $("appStatus"), creditsStatus = $("creditsStatus");
+  let adminKey = "", before = null, loading = false, creditLoading = false, shown = 0;
+  const setStatus = (node, text, kind = "") => { node.textContent = text; node.className = `status ${kind}`; };
+  const element = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
+  const fmt = value => value === null || value === undefined || value === "" ? "—" : String(value);
+  const pretty = value => JSON.stringify(value ?? null, null, 2);
+  const creditFmt = value => typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 }).format(value) : "—";
+  const chinaTime = value => {
+    if (typeof value !== "string" || !value.trim()) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date).map(part => [part.type, part.value]));
+    return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} (UTC+08:00)`;
+  };
+  const creditDate = chinaTime;
+  function renderCredits(result) {
+    const meta = [];
+    if (result.plan) meta.push(`套餐：${result.plan}`);
+    const resets = creditDate(result.resets_at);
+    if (resets) meta.push(`周期刷新：${resets}`);
+    $("creditMeta").textContent = meta.join(" · ");
+    const fragment = document.createDocumentFragment();
+    const windows = Array.isArray(result.windows) ? result.windows : [];
+    for (const item of windows) {
+      const row = element("div", "credit-card");
+      const header = element("div", "credit-head");
+      header.append(element("strong", "", item.name || "积分额度"));
+      if (item.aside) header.append(element("span", "tag", "分项额度"));
+      row.append(header);
+      const unit = item.unit || "credits";
+      const used = typeof item.used === "number" && Number.isFinite(item.used) ? item.used : null;
+      const total = typeof item.total === "number" && Number.isFinite(item.total) ? item.total : null;
+      const remaining = typeof item.remaining === "number" && Number.isFinite(item.remaining) ? item.remaining : null;
+      const percent = typeof item.usage_percent === "number" && Number.isFinite(item.usage_percent) ? Math.max(0, Math.min(100, item.usage_percent)) : null;
+      let summary;
+      if (used !== null && total !== null) summary = `已用 ${creditFmt(used)} / ${creditFmt(total)} ${unit} · 剩余 ${creditFmt(remaining)} ${unit}`;
+      else if (remaining !== null) summary = `剩余 ${creditFmt(remaining)} ${unit}`;
+      else summary = item.display || "上游未提供积分数量";
+      if (percent !== null) summary += ` · 已用 ${creditFmt(percent)}%`;
+      row.append(element("div", "credit-sub", summary));
+      if (percent !== null) {
+        const progress = document.createElement("progress");
+        progress.className = "credit-progress";
+        progress.max = 100;
+        progress.value = percent;
+        progress.setAttribute("aria-label", `${item.name || "积分额度"}，已使用 ${creditFmt(percent)}%`);
+        row.append(progress);
+      } else row.append(element("div", "credit-sub", "额度总量未知，暂无法计算用量比例。"));
+      const resetAt = creditDate(item.resets_at);
+      const runsOutAt = creditDate(item.runs_out_at);
+      if (resetAt) row.append(element("div", "credit-sub", `额度刷新时间：${resetAt}`));
+      if (runsOutAt) row.append(element("div", "credit-sub", `部分额度将于 ${runsOutAt} 到期${typeof item.runs_out === "number" ? `（${creditFmt(item.runs_out)} ${unit}）` : ""}`));
+      fragment.append(row);
+    }
+    $("creditWindows").replaceChildren(fragment);
+    return windows.length;
+  }
+  const messageText = value => {
+    if (typeof value === "string") return value;
+    if (!Array.isArray(value)) return "";
+    return value.map(part => {
+      if (typeof part === "string") return part;
+      if (!part || typeof part !== "object") return "";
+      if (typeof part.text === "string") return part.text;
+      if (part.type === "image_url" || part.type === "input_image" || part.image_url) return "[图片内容]";
+      return "";
+    }).filter(Boolean).join("\n");
+  };
+  const messageCard = (label, text, kind) => {
+    const node = element("section", `message ${kind}`);
+    node.append(element("div", "message-label", label), element("div", "message-text", text));
+    return node;
+  };
+  const metricCard = (label, value) => {
+    const node = element("div", "metric");
+    node.append(element("span", "metric-label", label), element("strong", "metric-value", value));
+    return node;
+  };
+  const tokenValue = (value, source) => value === null || value === undefined ? "—" : `${fmt(value)}${source === "qoder_upstream_usage" ? "" : " ≈"}`;
+  function makeCard(item) {
+    const card = element("article", "card");
+    const top = element("div", "record-head");
+    const identity = element("div", "record-identity");
+    identity.append(element("div", "record-title", fmt(item.model_served || item.model_requested || "未知模型")));
+    if (item.model_key) identity.append(element("div", "record-model-key", `内部模型键：${item.model_key}`));
+    const time = chinaTime(item.started_at) || "时间未知（UTC+08:00）";
+    const meta = [time, item.client_ip ? `客户端 IP ${item.client_ip}` : ""].filter(Boolean).join(" · ");
+    identity.append(element("div", "record-meta", meta));
+    const statusCode = Number.isInteger(item.status) ? item.status : null;
+    const statusText = statusCode === null ? "未完成" : `${statusCode >= 400 ? "失败" : "成功"} · ${statusCode}${item.error?.code ? ` · ${item.error.code}` : ""}`;
+    top.append(identity, element("span", `tag ${statusCode !== null && statusCode >= 400 ? "bad" : "good"}`, statusText));
+    card.append(top);
+    const usage = item.tokens || {};
+    const perf = item.performance || {};
+    const billing = item.billing || {};
+    const duration = Number.isFinite(item.duration_ms) ? item.duration_ms >= 1000 ? `${(item.duration_ms / 1000).toFixed(item.duration_ms >= 10000 ? 1 : 2)} 秒` : `${item.duration_ms} 毫秒` : "—";
+    const speed = Number.isFinite(perf.output_tokens_per_second) ? `${fmt(perf.output_tokens_per_second)} tokens/s` : "—";
+    const estimated = billing.estimated ? `${fmt(billing.estimated.value)} 倍率加权 token` : "未知";
+    const metrics = element("div", "metrics");
+    metrics.append(
+      metricCard("输入 Token", tokenValue(usage.prompt, usage.prompt_source)),
+      metricCard("输出 Token", tokenValue(usage.completion, usage.completion_source)),
+      metricCard("总 Token", tokenValue(usage.total, usage.total_source)),
+      metricCard("响应耗时", duration),
+      metricCard("输出速度", speed),
+      metricCard("相对费用估算", estimated),
+    );
+    card.append(metrics);
+    const conversation = element("div", "conversation");
+    const messages = Array.isArray(item.request?.messages) ? item.request.messages : [];
+    const lastUser = messages.filter(message => message?.role === "user").at(-1);
+    if (lastUser) conversation.append(messageCard("用户输入", messageText(lastUser.content) || "包含非文本内容；详情见技术审计字段。", "user"));
+    if (typeof item.content === "string" && item.content) conversation.append(messageCard("模型回答", item.content, "assistant"));
+    const errorText = typeof item.response_error === "string" ? item.response_error : item.response_error?.message || item.error?.message;
+    if ((!item.content || typeof item.content !== "string") && typeof errorText === "string" && errorText) conversation.append(messageCard("错误信息", errorText, "error"));
+    if ((!item.content || typeof item.content !== "string") && Array.isArray(item.tool_calls) && item.tool_calls.length) conversation.append(messageCard("模型输出", `包含 ${item.tool_calls.length} 个工具调用；调用细节见技术审计字段。`, "assistant"));
+    if (!conversation.childNodes.length) conversation.append(messageCard("对话内容", "没有记录到可展示的文本内容。", "assistant"));
+    card.append(conversation);
+    const details = document.createElement("details");
+    const summary = element("summary", "", "展开技术审计字段");
+    const pre = element("pre", "", pretty(item));
+    details.append(summary, pre);
+    card.append(details);
+    return card;
+  }
+  function queryParams(older) {
+    const params = new URLSearchParams();
+    params.set("limit", $("fLimit").value);
+    for (const [id, name] of [["fModel","model"],["fStatus","status"],["fIp","ip"]]) {
+      const value = $(id).value.trim(); if (value) params.set(name, value);
+    }
+    for (const [id, name] of [["fFrom","from"],["fTo","to"]]) {
+      const value = $(id).value; if (value) params.set(name, `${value}:00+08:00`);
+    }
+    if (older && before) params.set("before", before);
+    return params;
+  }
+  async function load(older = false) {
+    if (loading || !adminKey) return;
+    loading = true; $("search").disabled = true; $("older").disabled = true;
+    setStatus(appStatus, "正在读取审计记录…");
+    try {
+      const response = await fetch(`/admin/api/logs?${queryParams(older)}`, {
+        method: "GET", headers: { "X-Admin-Key": adminKey, "Accept": "application/json" },
+        cache: "no-store", credentials: "same-origin", redirect: "error",
+      });
+      if (response.status === 401) throw new Error("Admin Key 不正确或已失效；请退出后重新输入。");
+      if (response.status === 429) {
+        const payload = await response.json().catch(() => null);
+        const retry = Number(response.headers.get("retry-after"));
+        if (payload?.error?.code === "admin_ip_banned") {
+          const hours = Math.max(1, Math.ceil((Number.isFinite(retry) ? retry : 86400) / 3600));
+          throw new Error(`此 IP 因 Admin Key 连续错误已被封禁，约 ${hours} 小时后自动解除。`);
+        }
+        throw new Error("日志查询频率受限，请稍后重试。");
+      }
+      if (!response.ok) throw new Error(`读取失败：HTTP ${response.status}`);
+      const result = await response.json();
+      if (!older) { $("records").replaceChildren(); shown = 0; }
+      const fragment = document.createDocumentFragment();
+      for (const item of result.data || []) fragment.append(makeCard(item));
+      $("records").append(fragment);
+      shown += (result.data || []).length;
+      before = result.next_before || null;
+      $("older").hidden = !before || !(result.data || []).length;
+      $("count").textContent = `已显示 ${shown} 条 · 按时间倒序${result.truncated ? "；扫描范围达到安全上限，可缩小时间范围后继续查询" : ""}`;
+      setStatus(appStatus, (result.data || []).length ? "读取完成。" : "没有匹配记录。", "ok");
+    } catch (error) {
+      setStatus(appStatus, error.message || "请求失败", "error");
+      if (/Admin Key 不正确/.test(error.message)) logout(false);
+    } finally {
+      loading = false; $("search").disabled = false; $("older").disabled = false;
+    }
+  }
+  async function loadCredits() {
+    if (creditLoading || !adminKey) return;
+    creditLoading = true;
+    const key = adminKey;
+    const button = $("refreshCredits");
+    button.disabled = true;
+    setStatus(creditsStatus, "正在读取 Qoder CN 积分额度…");
+    try {
+      const response = await fetch("/admin/api/credits", {
+        method: "GET", headers: { "X-Admin-Key": key, "Accept": "application/json" },
+        cache: "no-store", credentials: "same-origin", redirect: "error",
+      });
+      const result = await response.json().catch(() => null);
+      if (response.status === 401) throw new Error("Admin Key 不正确或已失效；请退出后重新输入。");
+      if (response.status === 429) {
+        const retry = Number(response.headers.get("retry-after"));
+        if (result?.error?.code === "admin_ip_banned") {
+          const hours = Math.max(1, Math.ceil((Number.isFinite(retry) ? retry : 86400) / 3600));
+          throw new Error(`此 IP 因 Admin Key 连续错误已被封禁，约 ${hours} 小时后自动解除。`);
+        }
+        throw new Error("管理员接口请求频率受限，请稍后重试。");
+      }
+      if (!response.ok) throw new Error(result?.error?.message || `读取积分失败：HTTP ${response.status}`);
+      if (key !== adminKey) return;
+      const count = renderCredits(result);
+      const updated = creditDate(result.updated_at);
+      $("creditUpdated").textContent = updated ? `更新时间：${updated}` : "";
+      setStatus(creditsStatus, count ? "账户积分额度已更新。" : "上游未提供可展示的积分额度。", count ? "ok" : "");
+    } catch (error) {
+      if (key !== adminKey) return;
+      setStatus(creditsStatus, error.message || "读取积分失败", "error");
+      if (/Admin Key 不正确/.test(error.message)) logout(false);
+    } finally {
+      creditLoading = false;
+      button.disabled = false;
+    }
+  }
+  function logout(show = true) {
+    adminKey = ""; before = null; shown = 0;
+    $("records").replaceChildren(); $("count").textContent = "";
+    $("creditWindows").replaceChildren(); $("creditMeta").textContent = ""; $("creditUpdated").textContent = "";
+    setStatus(creditsStatus, "登录后读取账户额度。");
+    app.hidden = true; login.hidden = false;
+    $("adminKey").value = "";
+    setStatus(loginStatus, show ? "已退出，密钥已从当前页面内存清除。" : "", "");
+  }
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const supplied = $("adminKey").value;
+    $("adminKey").value = "";
+    if (!supplied) return;
+    adminKey = supplied;
+    login.hidden = true; app.hidden = false;
+    await load(false);
+    if (adminKey) await loadCredits();
+  });
+  $("search").addEventListener("click", () => load(false));
+  $("refreshCredits").addEventListener("click", loadCredits);
+  $("older").addEventListener("click", () => load(true));
+  $("clearLogs").addEventListener("click", async () => {
+    if (!adminKey || loading) return;
+    const confirmed = window.confirm("确定永久删除服务器上保留的全部对话请求日志吗？此操作不可恢复。只会删除审计 JSONL，不会删除网关配置或 Qoder 登录信息。");
+    if (!confirmed) return;
+    const button = $("clearLogs");
+    button.disabled = true;
+    setStatus(appStatus, "正在清除对话日志…");
+    try {
+      const response = await fetch("/admin/api/logs", {
+        method: "DELETE", headers: { "X-Admin-Key": adminKey, "Accept": "application/json" },
+        cache: "no-store", credentials: "same-origin", redirect: "error",
+      });
+      if (response.status === 401) throw new Error("Admin Key 不正确或已失效；请退出后重新输入。");
+      if (!response.ok) throw new Error(`清除失败：HTTP ${response.status}`);
+      const result = await response.json();
+      $("records").replaceChildren();
+      shown = 0;
+      before = null;
+      $("older").hidden = true;
+      $("count").textContent = "已显示 0 条";
+      setStatus(appStatus, `已删除 ${result.deleted_files ?? 0} 个日志文件；后续聊天会重新记录。`, "ok");
+    } catch (error) {
+      setStatus(appStatus, error.message || "清除失败", "error");
+      if (/Admin Key 不正确/.test(error.message)) logout(false);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $("clear").addEventListener("click", () => {
+    for (const id of ["fModel","fStatus","fIp","fFrom","fTo"]) $(id).value = "";
+    $("fLimit").value = "50"; load(false);
+  });
+  $("logout").addEventListener("click", () => logout(true));
+  window.addEventListener("pagehide", () => { adminKey = ""; });
+})();
+</script>
+</body>
+</html>

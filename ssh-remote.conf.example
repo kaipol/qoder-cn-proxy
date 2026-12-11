@@ -1,0 +1,11 @@
+# Copy this file to `ssh-remote.conf` (ignored by Git), then fill in your server values.
+Host qoder-server
+    HostName YOUR_SERVER_HOST
+    User YOUR_SERVER_USER
+    Port 22
+    ConnectTimeout 15
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+    StrictHostKeyChecking ask
+    NumberOfPasswordPrompts 1
+    PreferredAuthentications publickey,keyboard-interactive,password

@@ -1,0 +1,12 @@
+# Reference only. Do not run without replacing all placeholders.
+# Use configure-tunnel.mjs to generate a private config with the real user's HOME.
+# YAML does not expand shell $HOME variables.
+tunnel: YOUR-TUNNEL-UUID
+credentials-file: /ABSOLUTE/USER/HOME/.cloudflared/YOUR-TUNNEL-UUID.json
+
+ingress:
+  - hostname: qoder-api.YOUR-DOMAIN.example
+    service: http://127.0.0.1:8787
+    originRequest:
+      connectTimeout: 10s
+  - service: http_status:404
