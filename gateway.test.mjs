@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto"
 import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { createGateway } from "./server.mjs"
-import { createRuntime } from "./runtime.mjs"
+import { createRuntime, createAccountPool } from "./runtime.mjs"
 import { _internal } from "./vendor/qoder.mjs"
 import { createAdminLockouts } from "./admin-lockout.mjs"
 import { formatChinaIso, chinaDayOf, parseChinaTimestamp, newLogEntry, createRequestLog } from "./logging.mjs"
@@ -79,6 +79,7 @@ test("request logs capture metadata, content, usage and estimates behind a separ
     models: async () => models,
     credits: async () => ({ available: true, plan: "Pro", resets_at: "2026-12-20T00:00:00.000Z", updated_at: "2026-12-11T00:00:00.000Z", windows: [{ name: "Total credits", usage_percent: 25, used: 250, total: 1000, remaining: 750, unit: "credits", aside: false }] }),
     resolveModel: async requested => ({ id: "DeepSeek-Flash", key: "dfmodel", name: "DeepSeek-Flash", rate: factor, rateWas: 1, rateKnown: true, rateWasKnown: true }),
+    prepareChat: async (body, options) => ({ response: await runtime.chat(body, options), resolved: await runtime.resolveModel(body.model), account: { id: "test-account-id", label: "audit-account" } }),
     chat: async body => {
       if (body.stream) {
         const frame = value => `data: ${JSON.stringify(value)}\n\n`
@@ -129,6 +130,9 @@ test("request logs capture metadata, content, usage and estimates behind a separ
     assert.match(pageText, /id="clearLogs"/)
     assert.match(pageText, /id="refreshCredits"/)
     assert.match(pageText, /id="creditWindows"/)
+    assert.match(pageText, /id="accountAddForm"/)
+    assert.match(pageText, /id="accountStrategy"/)
+    assert.match(pageText, /id="accountList"/)
     assert.match(pageText, /window\.confirm\(/)
     assert.doesNotMatch(pageText, new RegExp(adminKey))
     const deniedWithGatewayKey = await fetch(`${base}/admin/api/logs`, { headers: { Authorization: `Bearer ${key}` } })
@@ -152,6 +156,8 @@ test("request logs capture metadata, content, usage and estimates behind a separ
     assert.equal(entry.forwarded_for_untrusted, "198.51.100.77")
     assert.equal(entry.model_requested, "DeepSeek-Flash")
     assert.equal(entry.model_key, "dfmodel")
+    assert.equal(entry.account_id, "test-account-id")
+    assert.equal(entry.account_label, "audit-account")
     assert.equal(entry.model_price_factor.current, factor)
     assert.equal(entry.model_price_factor.original, 1)
     assert.equal(entry.duration_ms >= 0, true)
@@ -376,6 +382,55 @@ test("admin-key command honors the configured environment file", async () => {
   }
 })
 
+test("Admin account APIs enforce the separate key and expose only account metadata", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "qoder-admin-accounts-"))
+  const adminKey = randomBytes(32).toString("hex")
+  const accountId = "12345678-1234-4234-8234-123456789abc"
+  let strategy = "round_robin"
+  let enabled = true
+  const runtime = {
+    accounts: async () => ({ accounts: [{ id: accountId, label: "Work", enabled, authenticated: true, expires_at: null }], strategy, max_accounts: 20 }),
+    setStrategy: async value => { strategy = value; return { strategy } },
+    startAccountLogin: async label => ({ id: "abcdefab-cdef-4abc-8def-abcdefabcdef", label, url: "https://qoder.cn/device/selectAccounts?test=1", status: "pending" }),
+    getAccountLogin: id => id === "abcdefab-cdef-4abc-8def-abcdefabcdef" ? { id, label: "New", status: "pending", error: null } : null,
+    updateAccount: async (id, fields) => { enabled = fields.enabled; return { id, label: "Work", enabled, authenticated: true } },
+    removeAccount: async id => ({ id, removed: true }),
+  }
+  const server = createGateway(runtime, { key, adminKey, origins: ["https://client.example"], perMinute: 600, concurrency: 2, maxBody: 1024 * 1024, timeout: 5000, adminLockoutPath: join(directory, "lockouts.json") }, () => {})
+  server.listen(0, "127.0.0.1")
+  await once(server, "listening")
+  const base = `http://127.0.0.1:${server.address().port}`
+  const headers = { "X-Admin-Key": adminKey, "Content-Type": "application/json" }
+  try {
+    assert.equal((await fetch(`${base}/admin/api/accounts`)).status, 401)
+    assert.equal((await fetch(`${base}/admin/api/accounts`, { headers: { Authorization: `Bearer ${key}` } })).status, 401)
+    const listed = await fetch(`${base}/admin/api/accounts`, { headers })
+    assert.equal(listed.status, 200)
+    const result = await listed.json()
+    assert.equal(result.accounts[0].label, "Work")
+    assert.equal(Object.hasOwn(result.accounts[0], "access"), false)
+    const login = await fetch(`${base}/admin/api/accounts/login`, { method: "POST", headers, body: JSON.stringify({ label: "New" }) })
+    assert.equal(login.status, 202)
+    assert.match((await login.json()).url, /^https:\/\/qoder\.cn\//)
+    assert.equal((await fetch(`${base}/admin/api/accounts/login/abcdefab-cdef-4abc-8def-abcdefabcdef`, { headers })).status, 200)
+    const strategyResponse = await fetch(`${base}/admin/api/accounts`, { method: "PATCH", headers, body: JSON.stringify({ strategy: "random" }) })
+    assert.equal(strategyResponse.status, 200)
+    assert.equal((await strategyResponse.json()).strategy, "random")
+    const disabled = await fetch(`${base}/admin/api/accounts/${accountId}`, { method: "PATCH", headers, body: JSON.stringify({ enabled: false }) })
+    assert.equal(disabled.status, 200)
+    assert.equal((await disabled.json()).enabled, false)
+    const removed = await fetch(`${base}/admin/api/accounts/${accountId}`, { method: "DELETE", headers })
+    assert.deepEqual(await removed.json(), { object: "qoder_account_removed", id: accountId, removed: true })
+    const cors = await fetch(`${base}/admin/api/accounts`, { method: "OPTIONS", headers: { Origin: "https://client.example" } })
+    assert.equal(cors.status, 204)
+    assert.match(cors.headers.get("access-control-allow-methods"), /PATCH/)
+  } finally {
+    server.closeAllConnections()
+    await new Promise(resolve => server.close(resolve))
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
 test("runtime replaces login state and recovers a stale model catalog", async () => {
   const directory = await mkdtemp(join(tmpdir(), "qoder-gateway-test-"))
   const originalFetch = globalThis.fetch
@@ -502,14 +557,136 @@ test("runtime exposes friendly model names and maps them back to Qoder keys", as
   }
 })
 
-test("admin panel omits missing times and formats displayed time in UTC+08", async () => {
+test("account pool isolates credentials, migrates legacy auth, and dispatches by strategy", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "qoder-account-pool-"))
+  const transientFailures = new Set()
+  const runtimeCreations = new Map()
+  let forcedLoginUid = null
+  const identity = accountDirectory => String(accountDirectory).split(/[\\/]/).at(-1)
+  const runtimeFactory = async accountDirectory => {
+    const id = identity(accountDirectory)
+    runtimeCreations.set(id, (runtimeCreations.get(id) || 0) + 1)
+    const authFile = join(accountDirectory, "auth.json")
+    const getAuth = async () => {
+      try { return JSON.parse(await readFile(authFile, "utf8")) }
+      catch (error) { if (error.code === "ENOENT") return null; throw error }
+    }
+    return {
+      async login() {
+        return { url: "https://qoder.cn/device/selectAccounts?test=1", callback: async () => ({ type: "success", access: `secret-${id}`, refresh: `refresh-${id}`, uid: forcedLoginUid || id, expires: Date.now() + 3600000 }) }
+      },
+      async replaceAuth(auth) { await writeFile(authFile, JSON.stringify(auth), { mode: 0o600 }) },
+      async getAuth() { return getAuth() },
+      async status() { const auth = await getAuth(); return { authenticated: Boolean(auth?.access), expires_at: auth?.expires || null } },
+      async models() {
+        const auth = await getAuth()
+        return auth ? [{ id: "shared-model", name: "Shared Model", qoder_model_key: `key-${auth.uid}`, qoder_price_factor: 1 }] : []
+      },
+      async resolveModel(requested) {
+        const auth = await getAuth()
+        return auth && requested.toLowerCase() === "shared-model" ? { id: "shared-model", key: `key-${auth.uid}`, name: "Shared Model", rate: 1, rateKnown: true } : null
+      },
+      async chat() {
+        const auth = await getAuth()
+        if (transientFailures.delete(auth.uid)) return new Response("quota", { status: 429 })
+        return Response.json({ model: "shared-model", choices: [{ message: { role: "assistant", content: auth.uid }, finish_reason: "stop" }] })
+      },
+      async credits() { const auth = await getAuth(); return { available: true, plan: auth.uid, windows: [{ name: "Credits", amount: 1, limit: 10, used: 10, unit: "credits", display: "1 / 10 credits" }] } },
+    }
+  }
+  try {
+    const pool = await createAccountPool(directory, { runtimeFactory, maxAccounts: 5 })
+    const alphaFlow = await pool.startAccountLogin("Alpha")
+    assert.equal(new URL(alphaFlow.url).origin, "https://qoder.cn")
+    await pool.waitForAccountLogin(alphaFlow.id)
+    const betaFlow = await pool.startAccountLogin("Beta")
+    await pool.waitForAccountLogin(betaFlow.id)
+    forcedLoginUid = alphaFlow.id
+    const duplicateFlow = await pool.startAccountLogin("Duplicate")
+    await assert.rejects(pool.waitForAccountLogin(duplicateFlow.id), { code: "duplicate_qoder_account" })
+    assert.equal(pool.getAccountLogin(duplicateFlow.id).status, "failed")
+    forcedLoginUid = null
+    let listed = await pool.accounts()
+    assert.equal(listed.accounts.length, 2)
+    assert.equal(listed.strategy, "round_robin")
+    assert.equal(Object.hasOwn(listed.accounts[0], "access"), false)
+    const alphaAuth = JSON.parse(await readFile(join(directory, "accounts", alphaFlow.id, "auth.json"), "utf8"))
+    const betaAuth = JSON.parse(await readFile(join(directory, "accounts", betaFlow.id, "auth.json"), "utf8"))
+    assert.notEqual(alphaAuth.access, betaAuth.access)
+    if (process.platform === "linux") {
+      assert.equal((await stat(join(directory, "accounts", alphaFlow.id))).mode & 0o777, 0o700)
+      assert.equal((await stat(join(directory, "accounts", alphaFlow.id, "auth.json"))).mode & 0o777, 0o600)
+    }
+    const models = await pool.models()
+    assert.equal(models.length, 1)
+    assert.equal(models[0].qoder_available_accounts, 2)
+    assert.equal(models[0].qoder_model_key, null)
+    const selected = []
+    for (let i = 0; i < 3; i++) {
+      const prepared = await pool.prepareChat({ model: "shared-model", messages: [{ role: "user", content: "hi" }] })
+      selected.push(prepared.account.id)
+      const payload = await prepared.response.json()
+      assert.equal(payload.choices[0].message.content, prepared.account.id)
+      assert.equal(prepared.resolved.key, `key-${prepared.account.id}`)
+    }
+    assert.notEqual(selected[0], selected[1])
+    assert.equal(selected[0], selected[2])
+    const accountOrder = (await pool.accounts()).accounts.map(account => account.id)
+    const willFail = accountOrder[1]
+    transientFailures.add(willFail)
+    const failedOver = await pool.prepareChat({ model: "shared-model", messages: [{ role: "user", content: "hi" }] })
+    assert.notEqual(failedOver.account.id, willFail)
+    const parallel = await Promise.all([
+      pool.prepareChat({ model: "shared-model", messages: [{ role: "user", content: "hi" }] }),
+      pool.prepareChat({ model: "shared-model", messages: [{ role: "user", content: "hi" }] }),
+    ])
+    assert.notEqual(parallel[0].account.id, parallel[1].account.id)
+    const credits = await pool.credits()
+    assert.equal(credits.accounts.length, 2)
+    assert.notEqual(credits.accounts[0].plan, credits.accounts[1].plan)
+    await pool.updateAccount(alphaFlow.id, { enabled: false })
+    const onlyBeta = await pool.prepareChat({ model: "shared-model", messages: [{ role: "user", content: "hi" }] })
+    assert.equal(onlyBeta.account.id, betaFlow.id)
+    await pool.setStrategy("random")
+    assert.equal((await pool.accounts()).strategy, "random")
+    const restartedPool = await createAccountPool(directory, { runtimeFactory, maxAccounts: 5 })
+    assert.equal((await restartedPool.accounts()).strategy, "random")
+    await assert.rejects(pool.setStrategy("unknown"), { code: "invalid_account_strategy" })
+    await pool.removeAccount(alphaFlow.id)
+    await assert.rejects(readFile(join(directory, "accounts", alphaFlow.id, "auth.json")), { code: "ENOENT" })
+
+    const legacyDirectory = await mkdtemp(join(tmpdir(), "qoder-account-migrate-"))
+    try {
+      await writeFile(join(legacyDirectory, "auth.json"), JSON.stringify({ type: "oauth", access: "legacy-secret", uid: "legacy-user", expires: Date.now() + 60000 }), { mode: 0o600 })
+      const legacyPool = await createAccountPool(legacyDirectory, { runtimeFactory })
+      const [legacyAccounts, legacyAccountsConcurrent] = await Promise.all([legacyPool.accounts(), legacyPool.accounts()])
+      assert.deepEqual(legacyAccounts.accounts.map(account => account.id), ["legacy"])
+      assert.deepEqual(legacyAccountsConcurrent.accounts.map(account => account.id), ["legacy"])
+      assert.equal(runtimeCreations.get(identity(legacyDirectory)), 1)
+      assert.equal(legacyAccounts.accounts[0].label, "主账号")
+      assert.equal(JSON.parse(await readFile(join(legacyDirectory, "auth.json"), "utf8")).access, "legacy-secret")
+      await assert.rejects(readFile(join(legacyDirectory, "accounts", "legacy", "auth.json")), { code: "ENOENT" })
+    } finally { await rm(legacyDirectory, { recursive: true, force: true }) }
+  } finally { await rm(directory, { recursive: true, force: true }) }
+})
+
+test("admin panel formats UTC+08, filters internal markup, and keeps cached token details", async () => {
   const html = await readFile(new URL("./admin-panel.html", import.meta.url), "utf8")
-  const body = /const chinaTime = value => \{([\s\S]*?)\n  \};/.exec(html)?.[1]
-  assert.ok(body)
-  const formatChinaTime = new Function("value", body)
+  const timeBody = /const chinaTime = value => \{([\s\S]*?)\n  \};/.exec(html)?.[1]
+  assert.ok(timeBody)
+  const formatChinaTime = new Function("value", timeBody)
   assert.equal(formatChinaTime(null), "")
   assert.equal(formatChinaTime(""), "")
   assert.equal(formatChinaTime("2026-12-11T06:00:00.000Z"), "2026-12-11 14:00:00 (UTC+08:00)")
+  const cleanBody = /const cleanVisibleText = value => \{([\s\S]*?)\n  \};/.exec(html)?.[1]
+  assert.ok(cleanBody)
+  const cleanVisibleText = new Function("value", cleanBody)
+  const visible = cleanVisibleText("<system-reminder>private context</system-reminder><user_query>@image#1:clip.png请解释这个图</user_query><user_query><image_local_path>C:\\\\private\\\\clip.png</image_local_path>[image omitted: unsupported]</user_query>")
+  assert.equal(visible, "请解释这个图")
+  assert.equal(cleanVisibleText("Before <tool_call>run command</tool_call> after"), "Before  after")
+  assert.equal(cleanVisibleText("Before <function_calls><invoke name=\\\"run\\\">secret</invoke></function_calls> after"), "Before  after")
+  assert.match(html, /\["缓存 Token", tokenValue\(usage\.cached_prompt/)
+  assert.doesNotMatch(html, /包含 \$\{item\.tool_calls\.length\} 个工具调用/)
 })
 
 test("adapter rejects empty or truncated streams rather than synthesizing success", async () => {

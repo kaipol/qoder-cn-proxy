@@ -43,8 +43,11 @@ case "${1:-status}" in
     if running; then read -r pid < "$PID_FILE"; printf 'Running PID %s\n' "$pid"; else printf '%s\n' 'Not running'; exit 1; fi
     ;;
   login)
-    if running; then printf '%s\n' 'Stop the gateway before replacing account credentials'; exit 1; fi
-    QODER_PROXY_STATE_DIR="$STATE_DIR" "$node_bin" "$APP_DIR/auth.mjs" login
+    shift
+    QODER_PROXY_STATE_DIR="$STATE_DIR" QODER_PROXY_ENV_FILE="$ENV_FILE" "$node_bin" "$APP_DIR/auth.mjs" login "$@"
     ;;
-  *) printf '%s\n' 'Usage: bash manage.sh start|stop|status|login'; exit 2 ;;
+  accounts)
+    QODER_PROXY_STATE_DIR="$STATE_DIR" QODER_PROXY_ENV_FILE="$ENV_FILE" "$node_bin" "$APP_DIR/auth.mjs" accounts
+    ;;
+  *) printf '%s\n' 'Usage: bash manage.sh start|stop|status|login [account label]|accounts'; exit 2 ;;
 esac

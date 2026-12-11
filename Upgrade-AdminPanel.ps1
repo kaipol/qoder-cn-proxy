@@ -1,18 +1,12 @@
 param([string]$SshConfig = (Join-Path $PSScriptRoot 'ssh-remote.conf'), [string]$HostAlias = 'qoder-server')
 $ErrorActionPreference = 'Stop'
-$expected = @{
-    'server.mjs' = '9e2477d4df2e66b0a15746b004a02c7fd7175b20d96c2ad00c7505f822510210'
-    'gateway.test.mjs' = 'c6c6208df129d92703f5ae4c9c19ad34b4ceab741452ef424a2d5d9d0d95cce4'
-    'README.md' = '03dc8b384340aba6233a8aa1aec12bfb4cc2cacd771cb962f61e47ba3b5edc7a'
-    'admin-panel.html' = 'MISSING'
-}
 $root = $PSScriptRoot
 $config = $SshConfig
 if ($HostAlias -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') { throw 'Invalid SSH alias' }
 $ssh = Join-Path $env:WINDIR 'System32\OpenSSH\ssh.exe'
 $scp = Join-Path $env:WINDIR 'System32\OpenSSH\scp.exe'
 $tar = Join-Path $env:WINDIR 'System32\tar.exe'
-$files = @('server.mjs','runtime.mjs','gateway.test.mjs','README.md','admin-panel.html','install-admin-panel.mjs')
+$files = @('server.mjs','runtime.mjs','logging.mjs','auth.mjs','manage.sh','login-and-start.sh','gateway.test.mjs','README.md','admin-panel.html','install-admin-panel.mjs')
 $id = [Guid]::NewGuid().ToString('N')
 $remoteArchive = ".qoder-admin-panel-$id.tgz"
 $remoteStageName = ".admin-panel-stage-$id"

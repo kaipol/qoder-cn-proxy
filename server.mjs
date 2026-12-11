@@ -5,7 +5,7 @@ import { PassThrough, Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
 import { pathToFileURL } from "node:url"
 import { join } from "node:path"
-import { createRuntime, stateDirectory } from "./runtime.mjs"
+import { createAccountPool, stateDirectory } from "./runtime.mjs"
 import { applyRequestBody, createRequestLog, defaultLogDirectory, defaultLogMaxBytesPerDay, defaultLogMaxRecordBytes, finalizeRequestMetrics, formatChinaIso, newLogEntry, parseChinaTimestamp, summarizeChatResponse } from "./logging.mjs"
 import { adminClientIp, createAdminLockouts } from "./admin-lockout.mjs"
 
@@ -47,6 +47,7 @@ export function configuration() {
     port: integer("QODER_PROXY_PORT", 8787, 1, 65535),
     maxBody: integer("QODER_PROXY_MAX_BODY", 8 * 1024 * 1024, 1024, 64 * 1024 * 1024),
     concurrency: integer("QODER_PROXY_CONCURRENCY", 2, 1, 16),
+    maxAccounts: integer("QODER_PROXY_MAX_ACCOUNTS", 20, 1, 100),
     perMinute: integer("QODER_PROXY_REQUESTS_PER_MINUTE", 30, 1, 600),
     timeout: integer("QODER_PROXY_TIMEOUT_MS", 65 * 60 * 1000, 1000, 70 * 60 * 1000),
     origins,
@@ -126,7 +127,7 @@ export function createGateway(runtime, config, log = console.log) {
       }
       if (req.method === "OPTIONS") {
         if (!origin || !config.origins.includes(origin)) throw fail(403, "Origin is not allowed", "cors_denied")
-        res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
         res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Request-Id, X-Admin-Key")
         res.statusCode = 204
         res.end()
@@ -157,7 +158,11 @@ export function createGateway(runtime, config, log = console.log) {
       const adminPage = path === "/admin/logs"
       const adminLogsApi = path === "/admin/api/logs"
       const adminCreditsApi = path === "/admin/api/credits"
-      const adminApi = adminLogsApi || adminCreditsApi
+      const adminAccountsApi = path === "/admin/api/accounts"
+      const adminAccountLoginApi = path === "/admin/api/accounts/login"
+      const accountLoginMatch = /^\/admin\/api\/accounts\/login\/([a-f0-9-]{36})$/i.exec(path)
+      const accountItemMatch = /^\/admin\/api\/accounts\/([a-f0-9-]{36}|legacy)$/i.exec(path)
+      const adminApi = adminLogsApi || adminCreditsApi || adminAccountsApi || adminAccountLoginApi || Boolean(accountLoginMatch || accountItemMatch)
       const adminLockouts = adminPage || adminApi ? await adminLockoutsPromise : null
       const clientIp = adminPage || adminApi ? adminClientIp(req) : ""
       const banRemaining = adminPage || adminApi ? await adminLockouts.remaining(clientIp) : 0
@@ -166,8 +171,21 @@ export function createGateway(runtime, config, log = console.log) {
         throw fail(429, "This IP is temporarily blocked after repeated invalid Admin Keys", "admin_ip_banned", "authentication_error")
       }
       if (adminPage || adminApi) {
-        if ((adminPage && req.method !== "GET") || (adminLogsApi && !["GET", "DELETE"].includes(req.method)) || (adminCreditsApi && req.method !== "GET")) {
-          res.setHeader("Allow", adminPage || adminCreditsApi ? "GET" : "GET, DELETE")
+        const validAdminMethod = adminPage
+          ? req.method === "GET"
+          : adminLogsApi
+            ? ["GET", "DELETE"].includes(req.method)
+            : adminCreditsApi || accountLoginMatch
+              ? req.method === "GET"
+              : adminAccountLoginApi
+                ? req.method === "POST"
+                : adminAccountsApi
+                  ? ["GET", "PATCH"].includes(req.method)
+                  : accountItemMatch
+                    ? ["PATCH", "DELETE"].includes(req.method)
+                    : false
+        if (!validAdminMethod) {
+          res.setHeader("Allow", adminPage || adminCreditsApi || accountLoginMatch ? "GET" : adminLogsApi ? "GET, DELETE" : adminAccountLoginApi ? "POST" : adminAccountsApi ? "GET, PATCH" : "PATCH, DELETE")
           throw fail(405, "Method not allowed", "method_not_allowed")
         }
         if (adminPage && !req.headers["x-admin-key"]) {
@@ -194,9 +212,57 @@ export function createGateway(runtime, config, log = console.log) {
           throw fail(429, "Request-log query rate limit reached", "admin_rate_limit", "rate_limit_error")
         }
         adminAllowance--
-        if (req.method === "DELETE") {
+        if (req.method === "DELETE" && adminLogsApi) {
           const result = await requestLog.clear()
           json(200, { object: "deleted", ...result })
+          return
+        }
+        const readAccountBody = async () => {
+          if (!/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] || "")) throw fail(415, "Content-Type must be application/json", "unsupported_media_type")
+          const chunks = []
+          let size = 0
+          for await (const chunk of req) {
+            size += chunk.length
+            if (size > 4096) throw fail(413, "Request body too large", "body_too_large")
+            chunks.push(chunk)
+          }
+          try { return JSON.parse(Buffer.concat(chunks).toString("utf8")) }
+          catch { throw fail(400, "Malformed JSON body", "invalid_json") }
+        }
+        if (adminAccountsApi) {
+          if (req.method === "GET") {
+            if (typeof runtime.accounts !== "function") throw fail(503, "Multi-account management is unavailable", "accounts_unavailable", "service_unavailable")
+            json(200, { object: "qoder_account_list", ...await runtime.accounts() })
+            return
+          }
+          if (typeof runtime.setStrategy !== "function") throw fail(503, "Multi-account management is unavailable", "accounts_unavailable", "service_unavailable")
+          const input = await readAccountBody()
+          json(200, { object: "qoder_account_settings", ...await runtime.setStrategy(input?.strategy) })
+          return
+        }
+        if (adminAccountLoginApi) {
+          if (typeof runtime.startAccountLogin !== "function") throw fail(503, "Multi-account management is unavailable", "accounts_unavailable", "service_unavailable")
+          const input = await readAccountBody()
+          const flow = await runtime.startAccountLogin(input?.label)
+          json(202, { object: "qoder_account_login", ...flow })
+          return
+        }
+        if (accountLoginMatch) {
+          if (typeof runtime.getAccountLogin !== "function") throw fail(503, "Multi-account management is unavailable", "accounts_unavailable", "service_unavailable")
+          const flow = runtime.getAccountLogin(accountLoginMatch[1])
+          if (!flow) throw fail(404, "Account login flow not found", "account_login_not_found")
+          json(200, { object: "qoder_account_login_status", ...flow })
+          return
+        }
+        if (accountItemMatch) {
+          if (req.method === "DELETE") {
+            if (typeof runtime.removeAccount !== "function") throw fail(503, "Multi-account management is unavailable", "accounts_unavailable", "service_unavailable")
+            json(200, { object: "qoder_account_removed", ...await runtime.removeAccount(accountItemMatch[1]) })
+            return
+          }
+          if (typeof runtime.updateAccount !== "function") throw fail(503, "Multi-account management is unavailable", "accounts_unavailable", "service_unavailable")
+          const input = await readAccountBody()
+          json(200, { object: "qoder_account", ...await runtime.updateAccount(accountItemMatch[1], input) })
           return
         }
         if (adminCreditsApi) {
@@ -291,7 +357,28 @@ export function createGateway(runtime, config, log = console.log) {
       try { body = JSON.parse(rawBody.toString("utf8")) } catch { throw fail(400, "Malformed JSON body", "invalid_json") }
       if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.model !== "string" || !body.model.trim() || body.model.length > 200 || !Array.isArray(body.messages) || !body.messages.length) throw fail(400, "model and a non-empty messages array are required", "invalid_request")
       applyRequestBody(entry, body, rawBody.length, maxContent)
-      const resolved = typeof runtime.resolveModel === "function" ? await runtime.resolveModel(body.model, { signal: controller.signal }).catch(() => null) : null
+      const roles = new Set(["system", "developer", "user", "assistant", "tool", "function"])
+      if (body.messages.some(message => !message || !roles.has(message.role))) throw fail(400, "Invalid message role", "invalid_request")
+      if (body.stream !== undefined && typeof body.stream !== "boolean") throw fail(400, "stream must be a boolean", "invalid_request")
+      for (const key of ["max_tokens", "max_completion_tokens"]) {
+        if (body[key] !== undefined && (!Number.isSafeInteger(body[key]) || body[key] < 1)) throw fail(400, `${key} must be a positive integer`, "invalid_request")
+      }
+      const headers = { "Content-Type": "application/json" }
+      // Never pass gateway credentials, cookies or arbitrary proxy headers upstream.
+      let response
+      let resolved = null
+      if (typeof runtime.prepareChat === "function") {
+        const prepared = await runtime.prepareChat(body, { signal: controller.signal, headers })
+        response = prepared.response
+        resolved = prepared.resolved
+        if (prepared.account) {
+          entry.account_id = prepared.account.id
+          entry.account_label = prepared.account.label
+        }
+      } else {
+        resolved = typeof runtime.resolveModel === "function" ? await runtime.resolveModel(body.model, { signal: controller.signal }).catch(() => null) : null
+        response = await runtime.chat(body, { signal: controller.signal, headers })
+      }
       if (resolved) {
         entry.model_served = resolved.id
         entry.model_key = resolved.key
@@ -303,15 +390,6 @@ export function createGateway(runtime, config, log = console.log) {
           observed_at: formatChinaIso(Date.now()),
         }
       }
-      const roles = new Set(["system", "developer", "user", "assistant", "tool", "function"])
-      if (body.messages.some(message => !message || !roles.has(message.role))) throw fail(400, "Invalid message role", "invalid_request")
-      if (body.stream !== undefined && typeof body.stream !== "boolean") throw fail(400, "stream must be a boolean", "invalid_request")
-      for (const key of ["max_tokens", "max_completion_tokens"]) {
-        if (body[key] !== undefined && (!Number.isSafeInteger(body[key]) || body[key] < 1)) throw fail(400, `${key} must be a positive integer`, "invalid_request")
-      }
-      const headers = { "Content-Type": "application/json" }
-      // Never pass gateway credentials, cookies or arbitrary proxy headers upstream.
-      const response = await runtime.chat(body, { signal: controller.signal, headers })
       res.statusCode = response.status
       for (const header of ["content-type", "retry-after"]) {
         const value = response.headers.get(header)
@@ -371,7 +449,7 @@ export function createGateway(runtime, config, log = console.log) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const config = configuration()
-  const runtime = await createRuntime()
+  const runtime = await createAccountPool(stateDirectory(), { maxAccounts: config.maxAccounts })
   const server = createGateway(runtime, config)
   server.listen(config.port, config.host, () => console.log(`qoder-cn-proxy listening on http://${config.host}:${config.port}`))
   for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => {

@@ -4,7 +4,7 @@ cd -- "$HOME/qoder-cn-proxy" || exit 1
 source ./node-path.sh || exit 1
 printf 'node_version=%s\n' "$($NODE_BIN --version)"
 printf 'gateway_status='; bash manage.sh status 2>&1 || true
-for file in server.mjs runtime.mjs logging.mjs admin-panel.html auth.mjs setup.mjs admin-lockout.mjs gateway.test.mjs README.md; do
+for file in server.mjs runtime.mjs logging.mjs manage.sh login-and-start.sh admin-panel.html auth.mjs setup.mjs admin-lockout.mjs gateway.test.mjs README.md; do
   if [[ -f "$file" ]]; then printf '%s ' "$file"; sha256sum "$file" | awk '{print $1}'; else printf '%s MISSING\n' "$file"; fi
 done
 printf 'health_http='; curl --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8787/healthz || true

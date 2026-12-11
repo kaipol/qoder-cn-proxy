@@ -20,36 +20,44 @@
 
 源站只监听回环地址。除 `/healthz` 和允许的浏览器 CORS 预检外，所有接口均要求 `Authorization: Bearer <网关 Key>`。安装时生成 256-bit 随机 Key，保存在权限 600 的 `$HOME/.config/qoder-cn-proxy/gateway.env`，由 Node 加载为环境变量。它不会转发到 Qoder。
 
-账户 token 在 `$HOME/.local/state/qoder-cn-proxy/auth.json`，文件权限 600、父目录 700。它与网关 Key 是不同凭据。不要提交 token、Key、SSH 密码、Cloudflare token、`cert.pem` 或隧道凭据 JSON。没有公网登录、PAT 导入、配置修改或自动签到入口。
+新添加的账号凭据分别保存在 `$HOME/.local/state/qoder-cn-proxy/accounts/<account-id>/auth.json`，每个账号目录权限 700、凭据文件权限 600；账号标签/启用状态记录在同目录 `account.json`，调度策略记录在 `account-settings.json`。旧版单账号凭据仍保留在状态根目录 `auth.json` 并注册为 `legacy` 主账号，以便升级回滚仍可读取；其元数据保存在 `accounts/legacy/account.json`。账号 ID 是随机标识，不含 token、邮箱或手机号。不要提交 token、Key、SSH 密码、Cloudflare token、`cert.pem` 或隧道凭据 JSON。账号授权须由管理员通过管理面板或服务器 CLI 发起。
 
 ## API 范围
 
 | 方法和路径 | 行为 |
 |---|---|
 | `GET /healthz` | 无 Key，仅返回 `{"status":"ok"}`；不代表账户已登录 |
-| `GET /status` | 需网关 Key，登录状态与到期时间，不返回身份或 token |
+| `GET /status` | 需网关 Key，返回账号数量及启用授权数量；单账号时也返回到期时间，不返回身份或 token |
 | `GET /admin/logs` | 浏览器日志面板；输入独立 Admin Key 后读取 |
 | `GET /admin/api/logs` | 需 `X-Admin-Key`，为浏览器面板及脚本提供 JSON 记录；普通网关 Key 无权访问 |
-| `GET /admin/api/credits` | 需 `X-Admin-Key`，读取当前 Qoder CN 账户积分额度；普通网关 Key 无权访问 |
-| `GET /v1/models` | 标准模型列表，只列当前账户实时目录中的 enabled 项 |
+| `GET /admin/api/credits` | 需 `X-Admin-Key`，读取所有账号各自的积分额度；普通网关 Key 无权访问 |
+| `GET /admin/api/accounts` | 需 `X-Admin-Key`，列出账号元数据并返回当前调度策略；不返回凭据 |
+| `POST /admin/api/accounts/login` | 需 `X-Admin-Key`，发起 Qoder CN 设备授权并返回官方授权 URL |
+| `GET /admin/api/accounts/login/{flow-id}` | 需 `X-Admin-Key`，查询新账号设备授权状态 |
+| `PATCH /admin/api/accounts` | 需 `X-Admin-Key`，设置 `round_robin` 或 `random` 调度策略 |
+| `PATCH /admin/api/accounts/{id}` | 需 `X-Admin-Key`，修改账号标签或启用状态 |
+| `DELETE /admin/api/accounts/{id}` | 需 `X-Admin-Key`，删除账号凭据和账号记录 |
+| `GET /v1/models` | 标准模型列表，返回所有已启用账号模型目录的并集 |
 | `GET /v1/model` | 非标准兼容别名，返回相同列表 |
 | `GET /v1/models/{id}` | 单个模型详情，不可用则 404 |
 | `POST /v1/chat/completions` | JSON 或 SSE；工具调用、图片和推理能力由适配器及模型决定 |
 
-Qoder Admin 面板 `/admin/logs` 会显示账户积分进度条；`/admin/api/credits` 读取 Qoder CN 账户用量接口，不发送推理请求。百分比按 Magpie 的 `used` 已用比例显示，文本同时列出已用量与剩余量；只有单位一致的计划、加购和团队共享额度才合并为总量，专属额度包单独显示。上游没有提供总量时不伪造比例，零额度会显示为已用 100%。
+Qoder Admin 面板 `/admin/logs` 可添加多个 Qoder CN 设备授权账号、切换启用状态和调度策略；Qoder 官方授权 URL 在新窗口打开，完成设备授权后账号凭据由服务端私密保存。账号添加上限默认为 20，可用 `QODER_PROXY_MAX_ACCOUNTS` 配置（1–100）。Chat 默认轮询已启用且支持该模型的账号，也可切换随机策略；收到明确的授权拒绝（401/403）或限额/速率拒绝（429）时，会在响应开始前尝试池中下一个支持该模型的账号。网络中断、5xx 等结果不自动重发，以免请求可能已被上游处理而导致重复计费；SSE 响应开始后也不会中途切换。模型列表为各启用账号目录的并集；同一显示模型在账号间的内部键/倍率不一致时，不返回可能误导的单一值，实际 Chat 会用被选账号自己的映射。
+
+积分 API 与面板按账号分别读取 Qoder CN usage，不跨账号合并额度。每个账号内按 Magpie 的规则处理计划、加购、共享与专属额度池；百分比按 Magpie 的 `used` 已用比例显示，无总量时不伪造进度。单次请求费用估算仍非 Qoder 实际账单。
 
 `/v1/responses`、embeddings、images、audio 等未实现，鉴权后明确返回 501；未知路径 404。不是全部 OpenAI API 兼容。网关错误使用 OpenAI `error` 对象；上游适配器拒绝保留其状态和错误格式。流开始后发生错误，不能再改变 HTTP 状态。
 
 只接受 Bearer header，不接受 URL 中的 Key。不会将静态目录、Auto 或 disabled 模型伪装为可用。
 
-模型标识采用“实际显示名优先、内部键兼容”：`/v1/models` 的 `id` 在唯一时使用账户目录里的实际名称（如 `DeepSeek-4.1-flash`），并附 `qoder_model_key`（如 `dfmodel`）。Chat 请求两者都接受，大小写不敏感匹配仅在该名称唯一时生效；响应 `model` 返回实际显示名。显示名重复或与内部键冲突时，`id` 回退为内部键，避免映射到错误模型。目录缓存 60 秒，未知标识会触发一次刷新。
+模型标识采用“实际显示名优先、内部键兼容”：`/v1/models` 的 `id` 在唯一时使用各账号目录里的实际名称（如 `DeepSeek-4.1-flash`），并附 `qoder_available_accounts`。当所有可用账号的内部键相同时才附 `qoder_model_key`；Chat 会先选择支持该模型的账号，再使用该账号自己的内部键。显示名重复或与内部键冲突时，各账号目录均按自身规则回退，避免向错误内部模型映射。
 
 ## 请求审计日志
 
-仅 `POST /v1/chat/completions` 会写入对话审计 JSONL。时间统一按中国标准时间（UTC+08:00）记录并按东八区自然日分片；面板的时间筛选也按东八区解释。Chat 记录包括 request ID、请求与完成时间、路径和 query 参数名、socket peer、可信 Cloudflare `CF-Connecting-IP`、未信任的 `X-Forwarded-For`、CF-Ray、User-Agent、状态/错误、模型显示名和内部键、完整请求消息及常见采样参数、工具定义名称、响应文本/推理文本/工具调用、response bytes、上游 token usage、缓存/推理 token、first-byte 延迟、总时长与 token/s。
+仅 `POST /v1/chat/completions` 会写入对话审计 JSONL。时间统一按中国标准时间（UTC+08:00）记录并按东八区自然日分片；面板的时间筛选也按东八区解释。Chat 记录包括 request ID、请求与完成时间、路径和 query 参数名、socket peer、可信 Cloudflare `CF-Connecting-IP`、未信任的 `X-Forwarded-For`、CF-Ray、User-Agent、状态/错误、所选账号随机 ID 与管理员设置的账号标签、模型显示名和该账号内部键、完整请求消息及常见采样参数、工具定义名称、响应文本/推理文本/工具调用、response bytes、上游 token usage、缓存/推理 token、first-byte 延迟、总时长与 token/s。
 
 - 存放位置：`$HOME/.local/state/qoder-cn-proxy/requests/requests-YYYY-MM-DD.jsonl`
-- 目录权限 `700`、文件权限 `600`；浏览器面板 `/admin/logs` 需要独立 `QODER_PROXY_ADMIN_KEY`。JSON API `/admin/api/logs` 只接受 `X-Admin-Key`；网关模型 Key 不能读取审计记录。
+- 目录权限 `700`、文件权限 `600`；浏览器面板 `/admin/logs` 需要独立 `QODER_PROXY_ADMIN_KEY`。JSON API `/admin/api/logs` 只接受 `X-Admin-Key`；网关模型 Key 不能读取审计记录。账号管理、设备授权轮询和额度查询 API 同样要求 Admin Key。
 - 每条记录默认最多 1 MiB、每天日志最多 32 MiB、保留 7 天；内容有上限时会标注截断。达到每日磁盘上限时停止追加记录并在网关日志写出无敏感信息告警。
 - 页面顶部的红色「清除全部对话日志」按钮会先弹出不可撤销确认，再通过 Admin Key 删除所有保留期内的 `requests-*.jsonl` 文件；只清除日志，不碰网关配置、Qoder 登录或 Tunnel 凭据。清理操作也写入 Admin API 审计之外（不写入对话日志），避免清完立刻又产生一条清理记录。
 - 记录保存用户提示、模型回答、代码和工具参数，属于敏感数据。日志本身未加密；有权限读取容器 HOME 的用户仍能访问。不要将 Admin Key 配到普通模型客户端；建议只通过本机 SSH 隧道查询。
@@ -58,7 +66,7 @@ Qoder Admin 面板 `/admin/logs` 会显示账户积分进度条；`/admin/api/cr
 - `tokens.source=qoder_upstream_usage` 表示适配器收到并映射了 Qoder token usage；缺少 usage 时以 UTF-8 bytes/4 粗估并明确标记。价格倍率来自账户模型目录。
 - Qoder chat 响应不提供可确认的单请求实扣 credits/currency。`billing.actual_credits` 和真实金额保持 `null`；`billing.estimated.value` 是 `(prompt_tokens + completion_tokens) × price_factor` 的相对比较单位 `price_factor_weighted_tokens`，**不是 Qoder 账单、credits 或货币**。无已知倍率时不计算估值。
 
-- Admin Key 按 IP 封禁：15 分钟内 `/admin/logs`、`/admin/api/logs` 或 `/admin/api/credits` 连续 3 次输入错误会封禁该 IP 24 小时；失败/封禁状态持久保存在权限 600 的 `$HOME/.local/state/qoder-cn-proxy/admin-lockouts.json`，跨进程用锁串行更新，文件默认上限 4 MiB。被封 IP 访问 Admin 路由返回 429/`Retry-After`；网关模型 API 不受此 Admin 封禁影响；成功 Admin Key 验证会清掉该 IP 的失败计数。最多保存 10000 个 IP 条目，达到条目或字节上限会拒绝新失败记录，不覆盖现有封禁。可按部署环境设置 `QODER_PROXY_ADMIN_LOCKOUT_MAX_RECORDS` 和 `QODER_PROXY_ADMIN_LOCKOUT_MAX_FILE_BYTES`。
+- Admin Key 按 IP 封禁：15 分钟内 `/admin/logs`、`/admin/api/logs`、`/admin/api/credits` 或 `/admin/api/accounts...` 连续 3 次输入错误会封禁该 IP 24 小时；失败/封禁状态持久保存在权限 600 的 `$HOME/.local/state/qoder-cn-proxy/admin-lockouts.json`，跨进程用锁串行更新，文件默认上限 4 MiB。被封 IP 访问 Admin 路由返回 429/`Retry-After`；网关模型 API 不受此 Admin 封禁影响；成功 Admin Key 验证会清掉该 IP 的失败计数。最多保存 10000 个 IP 条目，达到条目或字节上限会拒绝新失败记录，不覆盖现有封禁。可按部署环境设置 `QODER_PROXY_ADMIN_LOCKOUT_MAX_RECORDS` 和 `QODER_PROXY_ADMIN_LOCKOUT_MAX_FILE_BYTES`。
 - 安全解封：只有从服务器本机/SSH 回环连接并提供网关 API Key 才能调用解封接口。可先经 SSH 本地转发到 `127.0.0.1:8787`，再执行：
 
 ```bash
@@ -81,7 +89,7 @@ source ./node-path.sh
 
 请求最近记录（可用 `limit`、`model`、`status`、`path`、`requestId`、`source`、`ip`、`from`、`to` 过滤；日期时间无时区时按 UTC+08:00 解释。响应的 `next_before` 是不透明分页游标，下一页原样传回 `before`，即使多条请求时间戳相同也不会跳过记录）：
 
-浏览器方式：将日志 Admin Key 输入 `https://你的域名/admin/logs` 页面。卡片按请求时间倒序，直接显示 UTC+08:00 时间；输入与回答分区展示，主要突出模型、状态、Token、耗时、速度和相对费用估算，CF-Ray、来源细节与请求 ID 等技术字段收在可展开的审计详情中。页面通过 `/admin/api/logs` 查询记录、`/admin/api/credits` 读取额度；Key 只保存在当前页 JS 内存，刷新或关闭页面即清除，不写入 URL、localStorage 或 cookie。页面使用 CSP nonce，日志字段以纯文本插入 DOM。因为 Admin Key 一旦使用就已暴露给该浏览器环境，不建议在公用/受管理浏览器中登录；也可以只用下方 SSH 命令。
+浏览器方式：将日志 Admin Key 输入 `https://你的域名/admin/logs` 页面。卡片按请求时间倒序，直接显示 UTC+08:00 时间；输入与回答分区展示，主要突出模型、状态、Token、耗时、速度和相对费用估算，CF-Ray、来源细节与请求 ID 等技术字段收在可展开的审计详情中。页面通过 `/admin/api/logs` 查询记录、`/admin/api/credits` 读取逐账号额度，并通过 `/admin/api/accounts` 管理账号；Admin Key 只保存在当前页 JS 内存，刷新或关闭页面即清除，不写入 URL、localStorage 或 cookie。页面使用 CSP nonce，日志字段以纯文本插入 DOM。因为 Admin Key 一旦使用就已暴露给该浏览器环境，不建议在公用/受管理浏览器中登录；也可以只用下方 SSH 命令。
 
 SSH 命令行方式：
 
@@ -124,9 +132,9 @@ bash bootstrap.sh
 ssh -F .\ssh-remote.conf -t qoder-server 'bash qoder-cn-proxy/login-and-start.sh'
 ```
 
-服务器会显示 `https://qoder.cn/device/selectAccounts?...`。用自己的浏览器登录并授权，最长等待 15 分钟。token 保存到服务器，不打印。完成后启动网关并验证 live 模型列表；**读取模型目录不是实际推理验证**。
+服务器会显示 Qoder CN 官方设备授权 URL。可在 Admin 面板“账号池与调度”中添加账号并在浏览器完成授权；也可在服务器上运行 `bash manage.sh login "个人账号"`。每次都会新建独立账号，不会覆盖现有账号；设备授权最长等待 15 分钟。`bash manage.sh accounts` 可在服务器终端查看账号 ID、标签、启用状态与调度策略，不显示 token。首次只有旧版单账号状态时，会将原 `auth.json` 注册为 `legacy` 主账号并保留在原路径，以便更新失败时旧版本仍可启动；账号标签和启用状态保存在 `accounts/legacy/account.json`。新增账号不必停止运行中的网关；已启用账号会在后续请求中被发现。
 
-这一步先停止网关再替换完整登录状态，防止同一账户刷新 token 被多个进程同时使用。登录失败时网关保持停止，处理后再启动。
+网关运行中可直接使用 Admin 面板启用/停用账号，并选择轮询或随机策略。轮询是默认值；只有启用、已授权且当前模型可用的账号会参与调度。授权错误、429 或上游服务错误会在响应开始前尝试池中下一个可用账号；流式响应一旦开始则不做中途切换。额度池按账号显示，不跨账户合并。
 
 ## 3. 本地连接
 

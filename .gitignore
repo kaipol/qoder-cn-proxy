@@ -1,4 +1,6 @@
 auth.json
+accounts/
+account-settings.json
 *.env
 *.log
 *.pid

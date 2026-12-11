@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qoder 管理面板</title>
 <style nonce="__NONCE__">
-:root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--line:#25334d;--text:#e7eefb;--muted:#9aabc4;--accent:#74d3ae;--warn:#ffd479;--red:#ff9c9c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#152342,#0b1020 60%);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1440px;margin:auto;padding:32px 22px 64px}header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}h1{font-size:26px;margin:0 0 5px}.sub,.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--accent);white-space:nowrap}.panel{background:rgba(17,26,46,.94);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 36px #0003}.login{max-width:540px;margin:12vh auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:130px;flex:1}label{font-size:12px;color:var(--muted)}input,select{background:#0b1325;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-width:0}input:focus,select:focus{outline:2px solid #74d3ae66;border-color:var(--accent)}button{border:1px solid var(--line);border-radius:9px;background:#192741;color:var(--text);padding:10px 14px;cursor:pointer;font-weight:600}button.primary{background:var(--accent);color:#08251b;border-color:var(--accent)}button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:wait}.status{min-height:24px;margin-top:10px;color:var(--muted)}.status.error{color:var(--red)}.status.ok{color:var(--accent)}.hint{color:var(--muted);font-size:12px;margin-top:12px}.filters{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr)) auto auto;gap:10px;align-items:end}.count{margin:10px 0;color:var(--muted);font-size:12px}.cards{display:grid;gap:14px}.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#111d33,#0d1628 70%);padding:18px;box-shadow:0 8px 24px #0002}.record-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.record-title{font-size:16px;font-weight:750;color:#e7eefb;overflow-wrap:anywhere}.record-model-key{font:12px ui-monospace,monospace;color:var(--muted);margin-top:3px}.record-meta{color:var(--muted);font-size:12px;margin-top:7px}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted);white-space:nowrap}.tag.good{color:var(--accent);border-color:#315b4c;background:#12251f}.tag.bad{color:var(--red);border-color:#6a3441;background:#2c1721}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}.metric{min-width:0;padding:10px 12px;border:1px solid #202d43;border-radius:10px;background:#0a1324}.metric-label{display:block;color:var(--muted);font-size:11px}.metric-value{display:block;margin-top:3px;color:var(--text);font-size:14px;font-weight:650;overflow-wrap:anywhere}.conversation{display:grid;gap:10px;margin-top:12px}.message{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#0a1324}.message.user{border-left:3px solid #82a4ff}.message.assistant{border-left:3px solid var(--accent);background:#10201f}.message.error{border-left:3px solid var(--red)}.message-label{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--muted);margin-bottom:6px}.message.assistant .message-label{color:var(--accent)}.message-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:#dce7f5;line-height:1.65}.card details{border-top:1px solid var(--line);padding-top:9px;margin-top:12px}summary{cursor:pointer;color:#b7c8df}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#080d18;padding:12px;border-radius:9px;color:#c9d8ed;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.empty{padding:32px;text-align:center;color:var(--muted)}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.note{font-size:12px;color:var(--warn)}.danger{border-color:#7b3546;background:#351a29;color:#ffb6c1}.danger:hover{background:#492132}@media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(100px,1fr))}}.credit-list{display:grid;gap:12px;margin-top:14px}.credit-card{border:1px solid var(--line);border-radius:11px;background:#0d1628;padding:13px}.credit-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.credit-sub{margin-top:7px;color:var(--muted);font-size:12px}.credit-progress{display:block;width:100%;height:12px;margin-top:10px;overflow:hidden;border:0;border-radius:999px;background:#26334a;accent-color:var(--accent)}.credit-progress::-webkit-progress-bar{border-radius:999px;background:#26334a}.credit-progress::-webkit-progress-value{border-radius:999px;background:var(--accent)}.credit-progress::-moz-progress-bar{border-radius:999px;background:var(--accent)}@media(max-width:560px){.wrap{padding:18px 12px}.filters{grid-template-columns:repeat(2,minmax(100px,1fr))}header{display:block}.pill{display:inline-block;margin-top:10px}}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--line:#25334d;--text:#e7eefb;--muted:#9aabc4;--accent:#74d3ae;--warn:#ffd479;--red:#ff9c9c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#152342,#0b1020 60%);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1440px;margin:auto;padding:32px 22px 64px}header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}h1{font-size:26px;margin:0 0 5px}.sub,.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--accent);white-space:nowrap}.panel{background:rgba(17,26,46,.94);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 36px #0003}.login{max-width:540px;margin:12vh auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:130px;flex:1}label{font-size:12px;color:var(--muted)}input,select{background:#0b1325;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-width:0}input:focus,select:focus{outline:2px solid #74d3ae66;border-color:var(--accent)}button{border:1px solid var(--line);border-radius:9px;background:#192741;color:var(--text);padding:10px 14px;cursor:pointer;font-weight:600}button.primary{background:var(--accent);color:#08251b;border-color:var(--accent)}button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:wait}.status{min-height:24px;margin-top:10px;color:var(--muted)}.status.error{color:var(--red)}.status.ok{color:var(--accent)}.hint{color:var(--muted);font-size:12px;margin-top:12px}.filters{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr)) auto auto;gap:10px;align-items:end}.count{margin:10px 0;color:var(--muted);font-size:12px}.cards{display:grid;gap:14px}.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#111d33,#0d1628 70%);padding:18px;box-shadow:0 8px 24px #0002}.record-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.record-title{font-size:16px;font-weight:750;color:#e7eefb;overflow-wrap:anywhere}.record-model-key{font:12px ui-monospace,monospace;color:var(--muted);margin-top:3px}.record-meta{color:var(--muted);font-size:12px;margin-top:7px}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted);white-space:nowrap}.tag.good{color:var(--accent);border-color:#315b4c;background:#12251f}.tag.bad{color:var(--red);border-color:#6a3441;background:#2c1721}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}.metric{min-width:0;padding:10px 12px;border:1px solid #202d43;border-radius:10px;background:#0a1324}.metric-label{display:block;color:var(--muted);font-size:11px}.metric-value{display:block;margin-top:3px;color:var(--text);font-size:14px;font-weight:650;overflow-wrap:anywhere}.conversation{display:grid;gap:10px;margin-top:12px}.message{min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#0a1324}.message.user{border-left:3px solid #82a4ff}.message.assistant{border-left:3px solid var(--accent);background:#10201f}.message.error{border-left:3px solid var(--red)}.message-label{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--muted);margin-bottom:6px}.message.assistant .message-label{color:var(--accent)}.message-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:#dce7f5;line-height:1.65}.card details{border-top:1px solid var(--line);padding-top:9px;margin-top:12px}summary{cursor:pointer;color:#b7c8df}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#080d18;padding:12px;border-radius:9px;color:#c9d8ed;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.empty{padding:32px;text-align:center;color:var(--muted)}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.note{font-size:12px;color:var(--warn)}.danger{border-color:#7b3546;background:#351a29;color:#ffb6c1}.danger:hover{background:#492132}@media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(100px,1fr))}}.account-list{display:grid;gap:10px;margin-top:14px}.account-card{border:1px solid var(--line);border-radius:11px;background:#0d1628;padding:12px 14px}.account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.account-name{font-weight:700;overflow-wrap:anywhere}.account-meta{color:var(--muted);font-size:12px;margin-top:4px}.account-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.account-actions label{display:flex;align-items:center;gap:6px}.account-actions input[type=checkbox]{min-width:0;padding:0;accent-color:var(--accent)}.account-login-link{display:inline-block;margin:10px 0;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent)}.account-login-link:hover{background:#12251f}.credit-list{display:grid;gap:12px;margin-top:14px}.credit-card{border:1px solid var(--line);border-radius:11px;background:#0d1628;padding:13px}.credit-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.credit-sub{margin-top:7px;color:var(--muted);font-size:12px}.credit-progress{display:block;width:100%;height:12px;margin-top:10px;overflow:hidden;border:0;border-radius:999px;background:#26334a;accent-color:var(--accent)}.credit-progress::-webkit-progress-bar{border-radius:999px;background:#26334a}.credit-progress::-webkit-progress-value{border-radius:999px;background:var(--accent)}.credit-progress::-moz-progress-bar{border-radius:999px;background:var(--accent)}@media(max-width:560px){.wrap{padding:18px 12px}.filters{grid-template-columns:repeat(2,minmax(100px,1fr))}header{display:block}.pill{display:inline-block;margin-top:10px}}
 </style>
 </head>
 <body>
@@ -19,7 +19,14 @@
   </section>
   <section id="app" hidden>
     <section class="panel">
-      <div class="bar"><div><strong>账户积分用量与剩余量</strong><div class="sub">额度来自 Qoder CN 账户接口，与单次请求的费用估算分开。</div></div><div class="row"><span id="creditUpdated" class="muted"></span><button id="refreshCredits" class="primary" type="button">刷新额度</button></div></div>
+      <div class="bar"><div><strong>账号池与调度</strong><div class="sub">每个账号独立保存授权和额度；调度只在已启用且支持所请求模型的账号间进行。</div></div><div class="row"><button id="refreshAccounts" type="button">刷新账号</button></div></div>
+      <form id="accountAddForm" class="row" style="margin-top:14px"><div class="field"><label for="newAccountLabel">新账号标签</label><input id="newAccountLabel" maxlength="80" required placeholder="例如：工作账号"></div><button id="addAccount" class="primary" type="submit">添加并授权</button><div class="field"><label for="accountStrategy">调度策略</label><select id="accountStrategy"><option value="round_robin">轮询</option><option value="random">随机</option></select></div></form>
+      <div id="accountStatus" class="status" role="status"></div>
+      <div id="accountLoginFlow" class="sub" hidden></div>
+      <div id="accountList" class="account-list"></div>
+    </section>
+    <section class="panel">
+      <div class="bar"><div><strong>账户积分用量与剩余量</strong><div class="sub">按账号分别显示 Qoder CN 账户额度，不跨账号合并；与单次请求的费用估算分开。</div></div><div class="row"><span id="creditUpdated" class="muted"></span><button id="refreshCredits" class="primary" type="button">刷新额度</button></div></div>
       <div id="creditsStatus" class="status" role="status">登录后读取账户额度。</div>
       <div id="creditMeta" class="muted"></div>
       <div id="creditWindows" class="credit-list"></div>
@@ -48,7 +55,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const login = $("login"), app = $("app"), loginStatus = $("loginStatus"), appStatus = $("appStatus"), creditsStatus = $("creditsStatus");
-  let adminKey = "", before = null, loading = false, creditLoading = false, shown = 0;
+  let adminKey = "", before = null, loading = false, creditLoading = false, accountLoading = false, accountBusy = false, shown = 0;
   const setStatus = (node, text, kind = "") => { node.textContent = text; node.className = `status ${kind}`; };
   const element = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
   const fmt = value => value === null || value === undefined || value === "" ? "—" : String(value);
@@ -63,46 +70,60 @@
   };
   const creditDate = chinaTime;
   function renderCredits(result) {
-    const meta = [];
-    if (result.plan) meta.push(`套餐：${result.plan}`);
-    const resets = creditDate(result.resets_at);
-    if (resets) meta.push(`周期刷新：${resets}`);
-    $("creditMeta").textContent = meta.join(" · ");
     const fragment = document.createDocumentFragment();
-    const windows = Array.isArray(result.windows) ? result.windows : [];
-    for (const item of windows) {
-      const row = element("div", "credit-card");
-      const header = element("div", "credit-head");
-      header.append(element("strong", "", item.name || "积分额度"));
-      if (item.aside) header.append(element("span", "tag", "分项额度"));
-      row.append(header);
-      const unit = item.unit || "credits";
-      const used = typeof item.used === "number" && Number.isFinite(item.used) ? item.used : null;
-      const total = typeof item.total === "number" && Number.isFinite(item.total) ? item.total : null;
-      const remaining = typeof item.remaining === "number" && Number.isFinite(item.remaining) ? item.remaining : null;
-      const percent = typeof item.usage_percent === "number" && Number.isFinite(item.usage_percent) ? Math.max(0, Math.min(100, item.usage_percent)) : null;
-      let summary;
-      if (used !== null && total !== null) summary = `已用 ${creditFmt(used)} / ${creditFmt(total)} ${unit} · 剩余 ${creditFmt(remaining)} ${unit}`;
-      else if (remaining !== null) summary = `剩余 ${creditFmt(remaining)} ${unit}`;
-      else summary = item.display || "上游未提供积分数量";
-      if (percent !== null) summary += ` · 已用 ${creditFmt(percent)}%`;
-      row.append(element("div", "credit-sub", summary));
-      if (percent !== null) {
-        const progress = document.createElement("progress");
-        progress.className = "credit-progress";
-        progress.max = 100;
-        progress.value = percent;
-        progress.setAttribute("aria-label", `${item.name || "积分额度"}，已使用 ${creditFmt(percent)}%`);
-        row.append(progress);
-      } else row.append(element("div", "credit-sub", "额度总量未知，暂无法计算用量比例。"));
-      const resetAt = creditDate(item.resets_at);
-      const runsOutAt = creditDate(item.runs_out_at);
-      if (resetAt) row.append(element("div", "credit-sub", `额度刷新时间：${resetAt}`));
-      if (runsOutAt) row.append(element("div", "credit-sub", `部分额度将于 ${runsOutAt} 到期${typeof item.runs_out === "number" ? `（${creditFmt(item.runs_out)} ${unit}）` : ""}`));
-      fragment.append(row);
+    let count = 0;
+    const accounts = Array.isArray(result.accounts) ? result.accounts : [{ label: result.plan || "当前账号", available: result.available, windows: result.windows, resets_at: result.resets_at }];
+    for (const account of accounts) {
+      const group = element("div", "credit-card");
+      const heading = element("div", "credit-head");
+      heading.append(element("strong", "", account.label || "Qoder CN 账号"));
+      if (account.enabled === false) heading.append(element("span", "tag", "已停用"));
+      if (!account.available) heading.append(element("span", "tag", account.reason === "auth_expired" ? "授权过期" : "额度暂不可用"));
+      group.append(heading);
+      const meta = [];
+      if (account.plan) meta.push(`套餐：${account.plan}`);
+      const resets = creditDate(account.resets_at);
+      if (resets) meta.push(`周期刷新：${resets}`);
+      if (meta.length) group.append(element("div", "credit-sub", meta.join(" · ")));
+      const windows = Array.isArray(account.windows) ? account.windows : [];
+      if (account.available && !windows.length) group.append(element("div", "credit-sub", "上游未提供可展示的积分额度。"));
+      for (const item of windows) {
+        count++;
+        const row = element("div", "credit-card");
+        const header = element("div", "credit-head");
+        header.append(element("strong", "", item.name || "积分额度"));
+        if (item.aside) header.append(element("span", "tag", "分项额度"));
+        row.append(header);
+        const unit = item.unit || "credits";
+        const used = typeof item.used === "number" && Number.isFinite(item.used) ? item.used : null;
+        const total = typeof item.total === "number" && Number.isFinite(item.total) ? item.total : null;
+        const remaining = typeof item.remaining === "number" && Number.isFinite(item.remaining) ? item.remaining : null;
+        const percent = typeof item.usage_percent === "number" && Number.isFinite(item.usage_percent) ? Math.max(0, Math.min(100, item.usage_percent)) : null;
+        let summary;
+        if (used !== null && total !== null) summary = `已用 ${creditFmt(used)} / ${creditFmt(total)} ${unit} · 剩余 ${creditFmt(remaining)} ${unit}`;
+        else if (remaining !== null) summary = `剩余 ${creditFmt(remaining)} ${unit}`;
+        else summary = item.display || "上游未提供积分数量";
+        if (percent !== null) summary += ` · 已用 ${creditFmt(percent)}%`;
+        row.append(element("div", "credit-sub", summary));
+        if (percent !== null) {
+          const progress = document.createElement("progress");
+          progress.className = "credit-progress";
+          progress.max = 100;
+          progress.value = percent;
+          progress.setAttribute("aria-label", `${item.name || "积分额度"}，已使用 ${creditFmt(percent)}%`);
+          row.append(progress);
+        } else row.append(element("div", "credit-sub", "额度总量未知，暂无法计算用量比例。"));
+        const resetAt = creditDate(item.resets_at);
+        const runsOutAt = creditDate(item.runs_out_at);
+        if (resetAt) row.append(element("div", "credit-sub", `额度刷新时间：${resetAt}`));
+        if (runsOutAt) row.append(element("div", "credit-sub", `部分额度将于 ${runsOutAt} 到期${typeof item.runs_out === "number" ? `（${creditFmt(item.runs_out)} ${unit}）` : ""}`));
+        group.append(row);
+      }
+      fragment.append(group);
     }
+    $("creditMeta").textContent = accounts.length ? `账号数：${accounts.length}` : "尚未添加账号";
     $("creditWindows").replaceChildren(fragment);
-    return windows.length;
+    return count;
   }
   const messageText = value => {
     if (typeof value === "string") return value;
@@ -111,9 +132,24 @@
       if (typeof part === "string") return part;
       if (!part || typeof part !== "object") return "";
       if (typeof part.text === "string") return part.text;
-      if (part.type === "image_url" || part.type === "input_image" || part.image_url) return "[图片内容]";
       return "";
     }).filter(Boolean).join("\n");
+  };
+  const cleanVisibleText = value => {
+    if (typeof value !== "string") return "";
+    return value
+      .replace(/<system-reminder\b[^>]*>[\s\S]*?<\/system-reminder\s*>/gi, "")
+      .replace(/<tool_(?:call|use)\b[^>]*>[\s\S]*?<\/tool_(?:call|use)\s*>/gi, "")
+      .replace(/<(?:function_calls|antml:function_calls)\b[^>]*>[\s\S]*?<\/(?:function_calls|antml:function_calls)\s*>/gi, "")
+      .replace(/<(?:invoke|antml:invoke)\b[^>]*>[\s\S]*?<\/(?:invoke|antml:invoke)\s*>/gi, "")
+      .replace(/<function=[^>]*>[\s\S]*?<\/function\s*>/gi, "")
+      .replace(/<function_call\b[^>]*>[\s\S]*?<\/function_call\s*>/gi, "")
+      .replace(/<image_local_path\b[^>]*>[\s\S]*?<\/image_local_path\s*>/gi, "")
+      .replace(/\[image omitted:[^\]]*\]/gi, "")
+      .replace(/@image#\d+:[^\s<>]*?\.(?:png|jpe?g|webp|gif|bmp)(?=\s|$|[^\w])/giu, "")
+      .replace(/<\/?(?:user_query|current_time|system-reminder)\b[^>]*>/gi, "")
+      .replace(/\n[ \t]*\n[ \t]*\n+/g, "\n\n")
+      .trim();
   };
   const messageCard = (label, text, kind) => {
     const node = element("section", `message ${kind}`);
@@ -128,47 +164,46 @@
   const tokenValue = (value, source) => value === null || value === undefined ? "—" : `${fmt(value)}${source === "qoder_upstream_usage" ? "" : " ≈"}`;
   function makeCard(item) {
     const card = element("article", "card");
-    const top = element("div", "record-head");
-    const identity = element("div", "record-identity");
-    identity.append(element("div", "record-title", fmt(item.model_served || item.model_requested || "未知模型")));
-    if (item.model_key) identity.append(element("div", "record-model-key", `内部模型键：${item.model_key}`));
-    const time = chinaTime(item.started_at) || "时间未知（UTC+08:00）";
-    const meta = [time, item.client_ip ? `客户端 IP ${item.client_ip}` : ""].filter(Boolean).join(" · ");
-    identity.append(element("div", "record-meta", meta));
-    const statusCode = Number.isInteger(item.status) ? item.status : null;
-    const statusText = statusCode === null ? "未完成" : `${statusCode >= 400 ? "失败" : "成功"} · ${statusCode}${item.error?.code ? ` · ${item.error.code}` : ""}`;
-    top.append(identity, element("span", `tag ${statusCode !== null && statusCode >= 400 ? "bad" : "good"}`, statusText));
-    card.append(top);
+    const conversation = element("div", "conversation");
+    const messages = Array.isArray(item.request?.messages) ? item.request.messages : [];
+    const lastUser = messages.filter(message => message?.role === "user").at(-1);
+    const userText = lastUser ? cleanVisibleText(messageText(lastUser.content)) : "";
+    const assistantText = cleanVisibleText(item.content);
+    if (userText) conversation.append(messageCard("用户", userText, "user"));
+    if (assistantText) conversation.append(messageCard("AI", assistantText, "assistant"));
+    if (userText || assistantText) card.append(conversation);
+
+    const details = document.createElement("details");
+    const summary = element("summary", "", "展开其他用量和技术审计详情");
+    const metrics = element("div", "metrics");
     const usage = item.tokens || {};
     const perf = item.performance || {};
     const billing = item.billing || {};
     const duration = Number.isFinite(item.duration_ms) ? item.duration_ms >= 1000 ? `${(item.duration_ms / 1000).toFixed(item.duration_ms >= 10000 ? 1 : 2)} 秒` : `${item.duration_ms} 毫秒` : "—";
     const speed = Number.isFinite(perf.output_tokens_per_second) ? `${fmt(perf.output_tokens_per_second)} tokens/s` : "—";
     const estimated = billing.estimated ? `${fmt(billing.estimated.value)} 倍率加权 token` : "未知";
-    const metrics = element("div", "metrics");
-    metrics.append(
-      metricCard("输入 Token", tokenValue(usage.prompt, usage.prompt_source)),
-      metricCard("输出 Token", tokenValue(usage.completion, usage.completion_source)),
-      metricCard("总 Token", tokenValue(usage.total, usage.total_source)),
-      metricCard("响应耗时", duration),
-      metricCard("输出速度", speed),
-      metricCard("相对费用估算", estimated),
-    );
-    card.append(metrics);
-    const conversation = element("div", "conversation");
-    const messages = Array.isArray(item.request?.messages) ? item.request.messages : [];
-    const lastUser = messages.filter(message => message?.role === "user").at(-1);
-    if (lastUser) conversation.append(messageCard("用户输入", messageText(lastUser.content) || "包含非文本内容；详情见技术审计字段。", "user"));
-    if (typeof item.content === "string" && item.content) conversation.append(messageCard("模型回答", item.content, "assistant"));
-    const errorText = typeof item.response_error === "string" ? item.response_error : item.response_error?.message || item.error?.message;
-    if ((!item.content || typeof item.content !== "string") && typeof errorText === "string" && errorText) conversation.append(messageCard("错误信息", errorText, "error"));
-    if ((!item.content || typeof item.content !== "string") && Array.isArray(item.tool_calls) && item.tool_calls.length) conversation.append(messageCard("模型输出", `包含 ${item.tool_calls.length} 个工具调用；调用细节见技术审计字段。`, "assistant"));
-    if (!conversation.childNodes.length) conversation.append(messageCard("对话内容", "没有记录到可展示的文本内容。", "assistant"));
-    card.append(conversation);
-    const details = document.createElement("details");
-    const summary = element("summary", "", "展开技术审计字段");
+    const statusCode = Number.isInteger(item.status) ? `${item.status >= 400 ? "失败" : "成功"} · ${item.status}` : "未完成";
+    const detailsValues = [
+      ["时间（UTC+08:00）", chinaTime(item.started_at) || "—"],
+      ["模型", item.model_served || item.model_requested || "未知"],
+      ["账号", item.account_label || item.account_id || "—"],
+      ["状态", statusCode],
+      ["客户端 IP", item.client_ip || "—"],
+      ["输入 Token", tokenValue(usage.prompt, usage.prompt_source)],
+      ["输出 Token", tokenValue(usage.completion, usage.completion_source)],
+      ["缓存 Token", tokenValue(usage.cached_prompt, usage.cached_prompt === undefined ? "estimated" : "qoder_upstream_usage")],
+      ["推理 Token", tokenValue(usage.reasoning, usage.reasoning === undefined ? "estimated" : "qoder_upstream_usage")],
+      ["总 Token", tokenValue(usage.total, usage.total_source)],
+      ["响应耗时", duration],
+      ["输出速度", speed],
+      ["相对费用估算", estimated],
+      ["首字节延迟", perf.time_to_first_byte_ms == null ? "—" : `${fmt(perf.time_to_first_byte_ms)} 毫秒`],
+      ["CF-Ray", item.cf_ray || "—"],
+      ["请求 ID", item.request_id || "—"],
+    ];
+    for (const [label, value] of detailsValues) metrics.append(metricCard(label, String(value)));
     const pre = element("pre", "", pretty(item));
-    details.append(summary, pre);
+    details.append(summary, metrics, pre);
     card.append(details);
     return card;
   }
@@ -258,10 +293,133 @@
       button.disabled = false;
     }
   }
+  async function accountRequest(path, method = "GET", body) {
+    const options = {
+      method,
+      headers: { "X-Admin-Key": adminKey, "Accept": "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      cache: "no-store", credentials: "same-origin", redirect: "error",
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    };
+    const response = await fetch(path, options);
+    const result = await response.json().catch(() => null);
+    if (response.status === 401) throw new Error("Admin Key 不正确或已失效；请退出后重新输入。");
+    if (response.status === 429) {
+      if (result?.error?.code === "admin_ip_banned") throw new Error("此 IP 因 Admin Key 连续错误已被封禁，请稍后再试。");
+      throw new Error("管理员接口请求频率受限，请稍后重试。");
+    }
+    if (!response.ok) throw new Error(result?.error?.message || `账号操作失败：HTTP ${response.status}`);
+    return result;
+  }
+  function renderAccounts(result) {
+    $("accountStrategy").value = result.strategy === "random" ? "random" : "round_robin";
+    const fragment = document.createDocumentFragment();
+    for (const account of result.accounts || []) {
+      const card = element("div", "account-card");
+      const row = element("div", "account-row");
+      const info = element("div", "");
+      info.append(element("div", "account-name", account.label || "Qoder CN 账号"));
+      const created = chinaTime(account.created_at);
+      info.append(element("div", "account-meta", `${account.authenticated ? "已授权" : account.login_pending ? "授权进行中" : "未授权"}${created ? ` · 添加于 ${created}` : ""}`));
+      const actions = element("div", "account-actions");
+      const enabledLabel = element("label", "");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = account.enabled === true;
+      checkbox.disabled = account.login_pending === true;
+      checkbox.setAttribute("aria-label", `启用账号 ${account.label || account.id}`);
+      checkbox.addEventListener("change", async () => {
+        checkbox.disabled = true;
+        try {
+          await accountRequest(`/admin/api/accounts/${encodeURIComponent(account.id)}`, "PATCH", { enabled: checkbox.checked });
+          await loadAccounts();
+        } catch (error) {
+          checkbox.checked = !checkbox.checked;
+          setStatus($("accountStatus"), error.message || "更新账号失败", "error");
+          if (/Admin Key 不正确/.test(error.message)) logout(false);
+        } finally { checkbox.disabled = false; }
+      });
+      enabledLabel.append(checkbox, element("span", "", "参与调度"));
+      actions.append(enabledLabel);
+      const remove = element("button", "danger", "移除");
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(`确定移除账号“${account.label}”并删除服务器上该账号保存的授权吗？`)) return;
+        remove.disabled = true;
+        try {
+          await accountRequest(`/admin/api/accounts/${encodeURIComponent(account.id)}`, "DELETE");
+          setStatus($("accountStatus"), `已移除账号“${account.label}”。`, "ok");
+          await loadAccounts();
+          await loadCredits();
+        } catch (error) {
+          setStatus($("accountStatus"), error.message || "移除账号失败", "error");
+          if (/Admin Key 不正确/.test(error.message)) logout(false);
+        } finally { remove.disabled = false; }
+      });
+      actions.append(remove);
+      row.append(info, actions);
+      card.append(row);
+      fragment.append(card);
+    }
+    if (!result.accounts?.length) fragment.append(element("div", "empty", "尚无账号。请添加并完成设备授权。"));
+    $("accountList").replaceChildren(fragment);
+  }
+  async function loadAccounts() {
+    if (accountLoading || !adminKey) return;
+    accountLoading = true;
+    try {
+      const result = await accountRequest("/admin/api/accounts");
+      renderAccounts(result);
+      const total = result.accounts?.length || 0;
+      const enabled = result.accounts?.filter(account => account.enabled && account.authenticated).length || 0;
+      setStatus($("accountStatus"), `${enabled} / ${total} 个账号已授权并参与调度；最多 ${result.max_accounts || 20} 个。`, "ok");
+    } catch (error) {
+      setStatus($("accountStatus"), error.message || "读取账号失败", "error");
+      if (/Admin Key 不正确/.test(error.message)) logout(false);
+    } finally { accountLoading = false; }
+  }
+  async function pollAccountLogin(flow) {
+    const box = $("accountLoginFlow");
+    box.replaceChildren(element("div", "", `账号“${flow.label}”正在等待 Qoder CN 设备授权。`));
+    const link = element("a", "account-login-link", "打开 Qoder CN 完成授权");
+    const authorizationUrl = new URL(flow.url);
+    if (authorizationUrl.protocol !== "https:" || !["qoder.cn", "www.qoder.cn"].includes(authorizationUrl.hostname)) throw new Error("Qoder 授权链接域名无效");
+    link.href = authorizationUrl.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    box.append(link);
+    box.hidden = false;
+    const key = adminKey;
+    for (let attempt = 0; attempt < 180 && key === adminKey; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      if (key !== adminKey) return;
+      try {
+        const state = await accountRequest(`/admin/api/accounts/login/${encodeURIComponent(flow.id)}`);
+        if (state.status === "complete") {
+          setStatus($("accountStatus"), `账号“${flow.label}”已授权并加入调度池。`, "ok");
+          box.hidden = true;
+          await loadAccounts();
+          await loadCredits();
+          return;
+        }
+        if (["failed", "expired", "cancelled"].includes(state.status)) throw new Error(state.error || "设备授权失败或已过期。");
+      } catch (error) {
+        setStatus($("accountStatus"), error.message || "读取授权状态失败", "error");
+        if (/Admin Key 不正确/.test(error.message)) logout(false);
+        box.hidden = true;
+        return;
+      }
+    }
+    if (key === adminKey) {
+      box.hidden = true;
+      setStatus($("accountStatus"), "等待设备授权超时；可重新添加账号。", "error");
+    }
+  }
   function logout(show = true) {
     adminKey = ""; before = null; shown = 0;
     $("records").replaceChildren(); $("count").textContent = "";
     $("creditWindows").replaceChildren(); $("creditMeta").textContent = ""; $("creditUpdated").textContent = "";
+    $("accountList").replaceChildren(); $("accountLoginFlow").replaceChildren(); $("accountLoginFlow").hidden = true;
+    setStatus($("accountStatus"), "");
     setStatus(creditsStatus, "登录后读取账户额度。");
     app.hidden = true; login.hidden = false;
     $("adminKey").value = "";
@@ -275,10 +433,49 @@
     adminKey = supplied;
     login.hidden = true; app.hidden = false;
     await load(false);
-    if (adminKey) await loadCredits();
+    if (adminKey) {
+      await loadAccounts();
+      await loadCredits();
+    }
   });
   $("search").addEventListener("click", () => load(false));
   $("refreshCredits").addEventListener("click", loadCredits);
+  $("refreshAccounts").addEventListener("click", loadAccounts);
+  $("accountAddForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!adminKey || accountBusy) return;
+    const label = $("newAccountLabel").value.trim();
+    if (!label) return;
+    accountBusy = true;
+    $("addAccount").disabled = true;
+    setStatus($("accountStatus"), "正在启动 Qoder CN 设备授权…");
+    try {
+      const flow = await accountRequest("/admin/api/accounts/login", "POST", { label });
+      $("newAccountLabel").value = "";
+      setStatus($("accountStatus"), "请在新窗口完成 Qoder CN 授权；完成后会自动加入账号池。", "ok");
+      pollAccountLogin(flow).catch(error => { setStatus($("accountStatus"), error.message || "账号授权状态轮询失败", "error"); $("accountLoginFlow").hidden = true; });
+    } catch (error) {
+      setStatus($("accountStatus"), error.message || "无法启动账号授权", "error");
+      if (/Admin Key 不正确/.test(error.message)) logout(false);
+    } finally {
+      accountBusy = false;
+      $("addAccount").disabled = false;
+    }
+  });
+  $("accountStrategy").addEventListener("change", async () => {
+    if (!adminKey) return;
+    const select = $("accountStrategy");
+    select.disabled = true;
+    try {
+      const result = await accountRequest("/admin/api/accounts", "PATCH", { strategy: select.value });
+      select.value = result.strategy;
+      setStatus($("accountStatus"), `账号调度策略已更新：${result.strategy === "random" ? "随机" : "轮询"}。`, "ok");
+    } catch (error) {
+      setStatus($("accountStatus"), error.message || "更新调度策略失败", "error");
+      await loadAccounts();
+      if (/Admin Key 不正确/.test(error.message)) logout(false);
+    } finally { select.disabled = false; }
+  });
   $("older").addEventListener("click", () => load(true));
   $("clearLogs").addEventListener("click", async () => {
     if (!adminKey || loading) return;

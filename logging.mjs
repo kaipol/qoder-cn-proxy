@@ -234,7 +234,7 @@ export function createRequestLog({ dir, maxContent = 65536, retentionDays = 7, m
       line = JSON.stringify(safe) + "\n"
     }
     if (Buffer.byteLength(line) > maxRecordBytes) {
-      const fields = ["request_id", "started_at", "completed_at", "duration_ms", "status", "method", "path", "query_keys", "socket_ip", "client_ip", "client_ip_source", "cf_ray", "source", "model_requested", "model_served", "model_key", "model_price_factor", "stream", "tokens", "performance", "billing", "error", "response_bytes", "response_complete", "log_content_truncated"]
+      const fields = ["request_id", "started_at", "completed_at", "duration_ms", "status", "method", "path", "query_keys", "socket_ip", "client_ip", "client_ip_source", "cf_ray", "source", "account_id", "account_label", "model_requested", "model_served", "model_key", "model_price_factor", "stream", "tokens", "performance", "billing", "error", "response_bytes", "response_complete", "log_content_truncated"]
       const minimal = Object.fromEntries(fields.filter(key => safe[key] !== undefined).map(key => [key, safe[key]]))
       minimal.log_content_truncated = true
       line = JSON.stringify(minimal) + "\n"
